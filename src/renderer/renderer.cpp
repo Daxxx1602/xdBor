@@ -205,8 +205,9 @@ bool Renderer::shouldUseAPI() {
 #ifdef GEODE_IS_WINDOWS
     asp::fs::Path ffmpegSettingPath =
         Mod::get()->getSettingValue<asp::fs::Path>("ffmpeg_path");
-    bool foundExe = ffmpegSettingPath.exists() &&
-        ffmpegSettingPath.filename().string() == "ffmpebot.exe";
+    auto ffmpegFilename = ffmpegSettingPath.filename();
+    bool foundExe = ffmpegSettingPath.exists() && ffmpegFilename &&
+        ffmpegFilename->string() == "ffmpebot.exe";
     if (foundExe)
         return false;
 #endif
