@@ -111,7 +111,7 @@ bool RenderSettingsLayer::init() {
     argsInput->setString(mod->getSavedValue<std::string>("render_args"));
     argsInput->setCallback([this, argsInput](std::string const&) { textChanged(argsInput); });
     argsInput->setFilter(" 0123456789abcdefghijklmnopqrstuvwxyz-_:;.\"\\/[](){}+=<>|!*&'%@");
-    argsInput->setPlaceholderColor(ccc3(163, 135, 121));
+    argsInput->setPlaceholderColor(ccc4(163, 135, 121, 255));
     argsInput->getPlaceholderLabel()->setAnchorPoint({0.5f, 0.5f});
     argsInput->getPlaceholderLabel()->setOpacity(150);
     argsInput->getContentLabel()->setAnchorPoint({0.5f, 0.5f});
@@ -140,7 +140,7 @@ bool RenderSettingsLayer::init() {
     audioArgsInput->setString(mod->getSavedValue<std::string>("render_audio_args"));
     audioArgsInput->setCallback([this, audioArgsInput](std::string const&) { textChanged(audioArgsInput); });
     audioArgsInput->setFilter(" 0123456789abcdefghijklmnopqrstuvwxyz-_:;.\"\\/[](){}+=<>|!*&'%@");
-    audioArgsInput->setPlaceholderColor(ccc3(163, 135, 121));
+    audioArgsInput->setPlaceholderColor(ccc4(163, 135, 121, 255));
     audioArgsInput->getPlaceholderLabel()->setAnchorPoint({0.5f, 0.5f});
     audioArgsInput->getPlaceholderLabel()->setOpacity(150);
     audioArgsInput->getContentLabel()->setAnchorPoint({0.5f, 0.5f});
@@ -173,7 +173,7 @@ bool RenderSettingsLayer::init() {
 #endif
     videoArgsInput->setCallback([this, videoArgsInput](std::string const&) { textChanged(videoArgsInput); });
     videoArgsInput->setFilter(" 0123456789abcdefghijklmnopqrstuvwxyz-_:;.\"\\/[](){}+=<>|!*&'%@");
-    videoArgsInput->setPlaceholderColor(ccc3(163, 135, 121));
+    videoArgsInput->setPlaceholderColor(ccc4(163, 135, 121, 255));
     videoArgsInput->getPlaceholderLabel()->setAnchorPoint({0.5f, 0.5f});
     videoArgsInput->getPlaceholderLabel()->setOpacity(150);
     videoArgsInput->getContentLabel()->setAnchorPoint({0.5f, 0.5f});
@@ -198,7 +198,7 @@ bool RenderSettingsLayer::init() {
     secondsInput->setCallback([this, secondsInput](std::string const&) { textChanged(secondsInput); });
     secondsInput->setFilter("0123456789.");
     secondsInput->setMaxCharCount(2);
-    secondsInput->setPlaceholderColor(ccc3(163, 135, 121));
+    secondsInput->setPlaceholderColor(ccc4(163, 135, 121, 255));
     secondsInput->getPlaceholderLabel()->setAnchorPoint({0.5f, 0.5f});
     secondsInput->getPlaceholderLabel()->setOpacity(150);
     secondsInput->getContentLabel()->setAnchorPoint({0.5f, 0.5f});
