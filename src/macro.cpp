@@ -213,6 +213,11 @@ std::optional<Macro> Macro::importGDR2(std::vector<uint8_t> const& data) {
         }
     }
 
+    // GDR2 stores all P1 inputs before all P2 inputs. Playback consumes a
+    // single chronological stream, so merge the two players' events by frame.
+    std::stable_sort(macro.inputs.begin(), macro.inputs.end(),
+        [](input const& a, input const& b) { return a.frame < b.frame; });
+
     macro.frameFixes.reserve(physicsFrameFixes.size());
     for (auto const& [frame, fix] : physicsFrameFixes)
         macro.frameFixes.push_back(fix);
