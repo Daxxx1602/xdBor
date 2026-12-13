@@ -352,7 +352,7 @@ float advanceGameClock(PlayLayer* pl, PlayerObject* p1, PlayerObject* p2) {
         timeWarp = 1.f;
 
     pl->m_gameState.m_totalTime += physicsSeconds;
-    pl->m_gameState.m_unkDouble3 += physicsSeconds / timeWarp;
+    pl->m_gameState.m_levelTime += physicsSeconds / timeWarp;
     pl->m_gameState.m_currentProgress++;
     pl->m_gameState.m_unkUint5 += static_cast<int>(std::round(timeWarp * 1000.f));
 
@@ -759,7 +759,7 @@ void bumpPlayerForTrajectory(GJBaseGameLayer* layer, PlayerObject* player, Effec
 void ringJumpForTrajectory(PlayerObject* player, RingObject* ring) {
     if (!player || !ring || player->m_isDead)
         return;
-    if (player->m_ringRelatedSet.find(ring->m_uniqueID) != player->m_ringRelatedSet.end())
+    if (player->m_usedRings.find(ring->m_uniqueID) != player->m_usedRings.end())
         return;
     if (!player->m_stateRingJump2 || player->m_isDashing || !player->m_stateJumpBuffered)
         return;
@@ -783,7 +783,7 @@ void ringJumpForTrajectory(PlayerObject* player, RingObject* ring) {
         player->reversePlayer(ring);
 
     player->m_ringJumpRelated = true;
-    player->m_ringRelatedSet.insert(ring->m_uniqueID);
+    player->m_usedRings.insert(ring->m_uniqueID);
     if (custom)
         player->m_touchedCustomRing = true;
     else if (teleport)
@@ -1238,11 +1238,11 @@ bool handleSpecialObjectForTrajectory(PlayerObject* player, GameObject* object) 
 
         int forceID = forceBlock->m_forceID;
         if (forceID > 0) {
-            if (player->m_jumpPadRelated.contains(forceID) &&
-                player->m_jumpPadRelated.at(forceID)) {
+            if (player->m_touchedForceIds.contains(forceID) &&
+                player->m_touchedForceIds.at(forceID)) {
                 return false;
             }
-            player->m_jumpPadRelated.insert({forceID, true});
+            player->m_touchedForceIds.insert({forceID, true});
         }
         player->m_stateForceVector += forceBlock->calculateForceToTarget(player);
     }
