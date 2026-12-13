@@ -1,4 +1,6 @@
 #include "../core/bot.hpp"
+
+#include <asp/fs/std.hpp>
 #include "clickbot.hpp"
 
 #include <Geode/modify/GJBaseGameLayer.hpp>
