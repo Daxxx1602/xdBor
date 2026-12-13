@@ -1,5 +1,7 @@
 #include "gdr.hpp"
 
+#include <string_view>
+
 #include <Geode/Geode.hpp>
 
 #include <optional>
@@ -219,6 +221,17 @@ void BotReplay::saveExtension(binary_writer& writer) const {
         writer << fix.p2.rotation;
         writer << fix.p2.rotate;
     }
+
+    // Keep the original frame-fix layout readable by older xdBot builds.
+    // New readers can use this trailing block to restore platformer velocity.
+    writer << "XDV1";
+    writer << static_cast<uint64_t>(frameFixes.size());
+    for (auto const& fix : frameFixes) {
+        writer << fix.p1.yVelocity;
+        writer << fix.p1.xVelocity;
+        writer << fix.p2.yVelocity;
+        writer << fix.p2.xVelocity;
+    }
 }
 
 void BotReplay::parseExtension(binary_reader& reader) {
@@ -244,6 +257,29 @@ void BotReplay::parseExtension(binary_reader& reader) {
         reader >> fix.p2.rotate;
 
         frameFixes.push_back(fix);
+    }
+
+    // Older xdBot GDR2 files end immediately after the position/rotation
+    // records. The optional trailer adds velocity without breaking those files.
+    if (reader.size() < 4)
+        return;
+
+    char marker[4]{};
+    reader.read(marker, sizeof(marker));
+    if (std::string_view(marker, sizeof(marker)) != "XDV1")
+        return;
+
+    uint64_t velocityCount = 0;
+    reader >> velocityCount;
+    if (velocityCount != frameFixes.size() ||
+        reader.size() < velocityCount * sizeof(double) * 4)
+        return;
+
+    for (auto& fix : frameFixes) {
+        reader >> fix.p1.yVelocity;
+        reader >> fix.p1.xVelocity;
+        reader >> fix.p2.yVelocity;
+        reader >> fix.p2.xVelocity;
     }
 }
 
