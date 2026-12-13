@@ -1,5 +1,5 @@
 name: Build Geode Mod
-# Runtime crash fix validation build
+# Validate zero-construction on Android virtual hook modifiers
 
 on:
   workflow_dispatch:
