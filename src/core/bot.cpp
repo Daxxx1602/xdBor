@@ -111,7 +111,7 @@ void Bot::recordAction(int frame, int button, bool player2, bool hold) {
     if (bot.tpsEnabled)
         bot.replay.framerate = bot.tps;
 
-    player2 = !player2;
+    bool player2 = !isPlayer1;
 
     for (int i = static_cast<int>(bot.replay.inputs.size()) - 1; i >= 0; --i) {
         auto& last = bot.replay.inputs[i];
@@ -138,7 +138,7 @@ void Bot::recordAction(int frame, int button, bool player2, bool hold) {
     }
 
     ReplayInput input(frame, button, player2, hold);
-    PlayerObject* player = player2 ? pl->m_player1 : pl->m_player2;
+    PlayerObject* player = player2 ? pl->m_player2 : pl->m_player1;
     if (player) {
         auto position = player->getPosition();
         input.xPosition = position.x;
