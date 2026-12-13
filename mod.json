@@ -10,10 +10,6 @@
 	"developer": "Zilko",
 	"description": "Best Free Bot fr",
 	"dependencies": {
-		"eclipse.eclipse-menu": {
-			"version": ">=1.8.3",
-			"required": false
-		},
 		"geode.node-ids": {
 			"version": ">=1.23.5",
 			"required": true
