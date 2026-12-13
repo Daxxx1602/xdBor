@@ -5,7 +5,6 @@
 #include <Geode/modify/GJBaseGameLayer.hpp>
 #include <Geode/modify/PlayLayer.hpp>
 #include <Geode/modify/PlayerObject.hpp>
-#include <Geode/modify/UILayer.hpp>
 
 void resetTPSBypassState();
 
@@ -17,6 +16,10 @@ static std::vector<GameObject*>& brokenPracticeObjects() {
 struct HeldButtonState {
     bool p1Holding = false;
     bool p2Holding = false;
+    bool p1Jumping = false;
+    bool p2Jumping = false;
+    int p1TouchId = -1;
+    int p2TouchId = -1;
     bool p1Left = false;
     bool p1Right = false;
     bool p2Left = false;
@@ -27,8 +30,12 @@ struct HeldButtonState {
         valid = false;
         if (!pl || !pl->m_uiLayer) return;
 
-        p1Holding = pl->m_uiLayer->m_p1Jumping || pl->m_uiLayer->m_p1TouchId != -1;
-        p2Holding = pl->m_uiLayer->m_p2Jumping || pl->m_uiLayer->m_p2TouchId != -1;
+        p1Jumping = pl->m_uiLayer->m_p1Jumping;
+        p2Jumping = pl->m_uiLayer->m_p2Jumping;
+        p1TouchId = pl->m_uiLayer->m_p1TouchId;
+        p2TouchId = pl->m_uiLayer->m_p2TouchId;
+        p1Holding = p1Jumping || p1TouchId != -1;
+        p2Holding = p2Jumping || p2TouchId != -1;
 
         if (pl->m_player1) {
             p1Left = pl->m_player1->m_holdingLeft || pl->m_player1->m_holdingButtons[2];
@@ -54,6 +61,13 @@ namespace {
 void restoreHeldButtons(PlayLayer* pl, const HeldButtonState& held) {
     if (!pl || !held.valid)
         return;
+
+    if (pl->m_uiLayer) {
+        pl->m_uiLayer->m_p1Jumping = held.p1Jumping;
+        pl->m_uiLayer->m_p2Jumping = held.p2Jumping;
+        pl->m_uiLayer->m_p1TouchId = held.p1TouchId;
+        pl->m_uiLayer->m_p2TouchId = held.p2TouchId;
+    }
 
     auto queueIfDifferent = [pl](PlayerObject* player, int button, bool value, bool player2) {
         if (!player)
@@ -336,7 +350,7 @@ bool PracticeFix::backstepFrame(int frameCount) {
     bool applied = appliedFrameStepperBackstep();
     loadingFrameStepperBackstep() = false;
     appliedFrameStepperBackstep() = false;
-    frameStepperBackstepState().reset();
+    frameStepperBackstepState() = std::nullopt;
 
     if (!applied)
         return false;
@@ -384,7 +398,7 @@ class $modify(FixPlayLayer, PlayLayer) {
         bool wasRecordingOrPlaying = bot.state == state::recording || bot.state == state::playing;
         std::optional<PracticeCheckpointData> snapshot;
         if (auto* data = m_fields->findCheckpoint(checkpoint))
-            snapshot = *data;
+            snapshot.emplace(*data);
 
         Bot::tryAutosave(m_level, checkpoint);
 
