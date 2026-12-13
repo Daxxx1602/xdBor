@@ -135,7 +135,18 @@ void Bot::recordAction(int frame, int button, bool player2, bool hold) {
             return;
     }
 
-    bot.replay.inputs.emplace_back(frame, button, player2, hold);
+    ReplayInput input(frame, button, player2, hold);
+    PlayerObject* player = player2 ? pl->m_player1 : pl->m_player2;
+    if (player) {
+        auto position = player->getPosition();
+        input.xPosition = position.x;
+        input.yPosition = position.y;
+        input.rotation = player->getRotation();
+        input.xVelocity = player->m_platformerXVelocity;
+        input.yVelocity = player->m_yVelocity;
+        input.hasPhysics = true;
+    }
+    bot.replay.inputs.push_back(std::move(input));
 }
 
 void Bot::recordFrameFix(int frame, PlayerObject* p1, PlayerObject* p2) {
