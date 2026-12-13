@@ -13,6 +13,10 @@
 		"eclipse.eclipse-menu": {
 			"version": ">=1.8.3",
 			"required": false
+		},
+		"geode.node-ids": {
+			"version": ">=1.18.0",
+			"required": true
 		}
 	},
 	"settings": {
