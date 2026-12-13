@@ -134,8 +134,44 @@ std::optional<Macro> Macro::importGDR2(std::vector<uint8_t> const& data) {
     macro.botInfo.version = std::to_string(botVersion);
 
     uint64_t extensionSize = 0;
-    if (!reader.readVarint(extensionSize) || !reader.skip(static_cast<size_t>(extensionSize)))
+    if (!reader.readVarint(extensionSize) || extensionSize > reader.remainingEstimate())
         return std::nullopt;
+
+    std::vector<uint8_t> replayExtension(static_cast<size_t>(extensionSize));
+    if (extensionSize > 0 &&
+        !reader.readBytes(replayExtension.data(), replayExtension.size()))
+        return std::nullopt;
+
+    // Slideglide's xdBot GDR2 files store the original xdBot frame-fix
+    // snapshots in the replay-level extension (not in the per-input "Phys"
+    // extension). Preserve those positions and rotations when importing.
+    if (macro.botInfo.name == "xdBot" && !replayExtension.empty()) {
+        GDR2Reader extensionReader(replayExtension);
+        uint64_t frameFixCount = 0;
+        if (!extensionReader.readVarint(frameFixCount) ||
+            frameFixCount > extensionReader.remainingEstimate() / 26)
+            return std::nullopt;
+
+        macro.frameFixes.reserve(static_cast<size_t>(frameFixCount));
+        for (uint64_t i = 0; i < frameFixCount; ++i) {
+            uint64_t frame = 0;
+            gdr::FrameFix fix{};
+            if (!extensionReader.readVarint(frame) ||
+                frame > static_cast<uint64_t>(std::numeric_limits<int>::max()) ||
+                !extensionReader.readBE(fix.p1.pos.x) ||
+                !extensionReader.readBE(fix.p1.pos.y) ||
+                !extensionReader.readBE(fix.p1.rotation) ||
+                !extensionReader.readBool(fix.p1.rotate) ||
+                !extensionReader.readBE(fix.p2.pos.x) ||
+                !extensionReader.readBE(fix.p2.pos.y) ||
+                !extensionReader.readBE(fix.p2.rotation) ||
+                !extensionReader.readBool(fix.p2.rotate))
+                return std::nullopt;
+
+            fix.frame = static_cast<int>(frame);
+            macro.frameFixes.push_back(fix);
+        }
+    }
 
     uint64_t deathCount = 0;
     if (!reader.readVarint(deathCount)) return std::nullopt;
