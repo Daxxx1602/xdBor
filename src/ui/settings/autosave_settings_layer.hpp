@@ -1,7 +1,7 @@
 #include "../../core/bot.hpp"
 #include "../../utils/utils.hpp"
 
-class AutoSaveLayer : public geode::Popup {
+class AutoSaveLayer : public geode::Popup, public TextInputDelegate {
 
   private:
     TextInput *intervalInput = nullptr;
@@ -11,7 +11,7 @@ class AutoSaveLayer : public geode::Popup {
     CCLabelBMFont *intervalLbl = nullptr;
     CCLabelBMFont *intervalLbl2 = nullptr;
 
-    void textChanged() {
+    void textChanged(CCTextInputNode *) override {
         std::string str = intervalInput->getString();
         float mins = geode::utils::numFromString<float>(str).unwrapOr(0.f);
 
@@ -64,9 +64,9 @@ class AutoSaveLayer : public geode::Popup {
             Mod::get()
                 ->getSavedValue<std::string>("autosave_interval")
                 .c_str());
-        intervalInput->setCallback([this](std::string const&) { textChanged(); });
-        intervalInput->setFilter("0123456789.");
-        intervalInput->setMaxCharCount(4);
+        intervalInput->getInputNode()->setDelegate(this);
+        intervalInput->getInputNode()->setAllowedChars("0123456789.");
+        intervalInput->getInputNode()->setMaxLabelLength(4);
         m_mainLayer->addChild(intervalInput);
 
         intervalToggle = CCMenuItemExt::createTogglerWithStandardSprites(0.6f, [this](CCMenuItemToggler *sender) { AutoSaveLayer::onToggle(sender); });
@@ -93,7 +93,7 @@ class AutoSaveLayer : public geode::Popup {
         btn->setPosition({m_size.width / 2, 24});
         m_buttonMenu->addChild(btn);
 
-        textChanged();
+        textChanged(nullptr);
         updateInputs();
 
         return true;

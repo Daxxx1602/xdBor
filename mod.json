@@ -1,18 +1,20 @@
 {
-	"geode": "6.1.0",
+	"geode": "5.7.1",
 	"gd": {
-		"win": "2.2091",
-		"android": "2.2091"
+		"win": "2.2081",
+		"mac": "2.2081",
+		"android": "2.2081",
+		"ios": "2.2081"
 	},
-	"version": "2.7.0",
+	"version": "2.6.0",
 	"id": "zilko.xdbot",
 	"name": "xdBot",
 	"developer": "Zilko",
 	"description": "Best Free Bot fr",
 	"dependencies": {
-		"geode.node-ids": {
-			"version": ">=1.23.5",
-			"required": true
+		"eclipse.eclipse-menu": {
+			"version": ">=1.8.3",
+			"required": false
 		}
 	},
 	"settings": {
@@ -24,22 +26,14 @@
 			"type": "string",
 			"name": "Accuracy",
 			"default": "Frame Fixes",
-			"one-of": [
-				"Vanilla",
-				"Input Fixes",
-				"Frame Fixes"
-			]
+			"one-of": ["Vanilla", "Input Fixes", "Frame Fixes"]
 		},
 		"default_save_format": {
 			"type": "string",
 			"name": "Default Save Format",
 			"description": "Default format for saving macros.",
 			"default": "GDR2",
-			"one-of": [
-				"GDR2",
-				"GDR",
-				"JSON"
-			]
+			"one-of": ["GDR2", "GDR", "JSON"]
 		},
 		"frame_offset": {
 			"name": "Frame Offset",
@@ -66,9 +60,7 @@
 			"description": "The path for ffmpeg.exe, needed to use render.",
 			"type": "file",
 			"default": "",
-			"platforms": [
-				"win"
-			]
+			"platforms": ["win"]
 		},
 		"macros_folder": {
 			"name": "Macro Save Location",
@@ -79,11 +71,7 @@
 				"android": "{gd_dir}/macros",
 				"ios": "{gd_dir}/macros"
 			},
-			"platforms": [
-				"win",
-				"mac",
-				"android"
-			]
+			"platforms": ["win", "mac", "android"]
 		},
 		"autosaves_folder": {
 			"name": "Auto Saves Location",
@@ -94,11 +82,7 @@
 				"android": "{gd_dir}/autosaves",
 				"ios": "{gd_dir}/autosaves"
 			},
-			"platforms": [
-				"win",
-				"mac",
-				"android"
-			]
+			"platforms": ["win", "mac", "android"]
 		},
 		"render_folder": {
 			"name": "Render Save Location",
@@ -109,11 +93,7 @@
 				"android": "{gd_dir}/renders",
 				"ios": "{gd_dir}/renders"
 			},
-			"platforms": [
-				"win",
-				"mac",
-				"android"
-			]
+			"platforms": ["win", "mac", "android"]
 		},
 		"open_menu_keybind": {
 			"name": "Open Menu Keybind",
@@ -193,17 +173,13 @@
 			"default": "Alt+P",
 			"category": "gameplay",
 			"migrate-from": "zilko.xdbot/toggle_render",
-			"platforms": [
-				"win",
-				"mac",
-				"android"
-			]
+			"platforms": ["win", "mac", "android"]
 		},
 		"background_color": {
-			"name": "Menu background color",
-			"type": "color",
-			"default": "#334499"
-		},
+            "name": "Menu background color",
+            "type": "color",
+            "default": "#334499"
+        },
 		"editor_keybinds": {
 			"name": "Keybinds on editor",
 			"description": "Enables keybinds while on the level editor.",
@@ -257,10 +233,7 @@
 			"description": "Controls whether lock delta prioritizes accuracy or performance.",
 			"type": "string",
 			"default": "Accuracy",
-			"one-of": [
-				"Accuracy",
-				"Fast"
-			]
+			"one-of": ["Accuracy", "Fast"]
 		},
 		"lock_delta_real_time": {
 			"name": "Lock Delta Real Time",
@@ -284,26 +257,20 @@
 		}
 	},
 	"resources": {
-		"sprites": [
-			"resources/GJ_commentSide2_001_White.png",
-			"resources/GJ_commentTop2_001_White.png"
-		],
+        "sprites": [
+            "resources/GJ_commentSide2_001_White.png",
+            "resources/GJ_commentTop2_001_White.png"
+        ],
 		"files": [
-			"resources/default_hold_click.mp3",
-			"resources/default_release_click.mp3",
+            "resources/default_hold_click.mp3",
+            "resources/default_release_click.mp3",
 			"resources/default_hold_left.mp3",
-			"resources/default_release_left.mp3",
-			"resources/default_hold_right.mp3",
-			"resources/default_release_right.mp3"
-		]
-	},
-	"links": {
-		"source": "https://github.com/slideglide/xdBot",
-		"community": "https://discord.gg/w6yvdzVzBd"
-	},
-	"tags": [
-		"gameplay",
-		"utility",
-		"cheat"
-	]
+            "resources/default_release_left.mp3",
+            "resources/default_hold_right.mp3",
+            "resources/default_release_right.mp3"
+        ]
+    },
+	"links": { "source": "https://github.com/ZiLko/xdBot", "community": "https://discord.gg/w6yvdzVzBd" },
+	"tags": ["gameplay", "utility", "cheat"]
+
 }

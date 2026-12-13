@@ -1,10 +1,5 @@
 #include "trajectory.hpp"
 
-#include <chrono>
-
-#include <unordered_map>
-#include <vector>
-
 #include <Geode/modify/EffectGameObject.hpp>
 #include <Geode/modify/GJBaseGameLayer.hpp>
 #include <Geode/modify/GameObject.hpp>
@@ -184,12 +179,12 @@ struct LayerStateGuard {
     PlayLayer* pl = nullptr;
     GJGameState gameState;
     EffectManagerState effectState;
-    std::vector<SavedObjectStateRef> dynamicObjects;
-    std::vector<SavedActiveObjectState> activeObjects;
-    std::vector<SavedSpecialObjectState> specialObjects;
-    std::unordered_map<int, int> persistentItemMap;
+    gd::vector<SavedObjectStateRef> dynamicObjects;
+    gd::vector<SavedActiveObjectState> activeObjects;
+    gd::vector<SavedSpecialObjectState> specialObjects;
+    gd::unordered_map<int, int> persistentItemMap;
     std::array<float, 2000> varianceValues = {};
-    std::vector<GameObject*> calcNonEffectObjects;
+    gd::vector<GameObject*> calcNonEffectObjects;
     int calcNonEffectObjectsSize = 0;
     uint64_t randomSeed = 0;
     bool hasEffectState = false;
@@ -354,7 +349,7 @@ float advanceGameClock(PlayLayer* pl, PlayerObject* p1, PlayerObject* p2) {
         timeWarp = 1.f;
 
     pl->m_gameState.m_totalTime += physicsSeconds;
-    pl->m_gameState.m_bestTime += physicsSeconds / timeWarp;
+    pl->m_gameState.m_unkDouble3 += physicsSeconds / timeWarp;
     pl->m_gameState.m_currentProgress++;
     pl->m_gameState.m_unkUint5 += static_cast<int>(std::round(timeWarp * 1000.f));
 
@@ -761,7 +756,7 @@ void bumpPlayerForTrajectory(GJBaseGameLayer* layer, PlayerObject* player, Effec
 void ringJumpForTrajectory(PlayerObject* player, RingObject* ring) {
     if (!player || !ring || player->m_isDead)
         return;
-    if (player->m_usedRings.find(ring->m_uniqueID) != player->m_usedRings.end())
+    if (player->m_ringRelatedSet.find(ring->m_uniqueID) != player->m_ringRelatedSet.end())
         return;
     if (!player->m_stateRingJump2 || player->m_isDashing || !player->m_stateJumpBuffered)
         return;
@@ -785,7 +780,7 @@ void ringJumpForTrajectory(PlayerObject* player, RingObject* ring) {
         player->reversePlayer(ring);
 
     player->m_ringJumpRelated = true;
-    player->m_usedRings.insert(ring->m_uniqueID);
+    player->m_ringRelatedSet.insert(ring->m_uniqueID);
     if (custom)
         player->m_touchedCustomRing = true;
     else if (teleport)
@@ -1240,11 +1235,11 @@ bool handleSpecialObjectForTrajectory(PlayerObject* player, GameObject* object) 
 
         int forceID = forceBlock->m_forceID;
         if (forceID > 0) {
-            if (player->m_touchedForceIds.contains(forceID) &&
-                player->m_touchedForceIds.at(forceID)) {
+            if (player->m_jumpPadRelated.contains(forceID) &&
+                player->m_jumpPadRelated.at(forceID)) {
                 return false;
             }
-            player->m_touchedForceIds.insert({forceID, true});
+            player->m_jumpPadRelated.insert({forceID, true});
         }
         player->m_stateForceVector += forceBlock->calculateForceToTarget(player);
     }
@@ -1331,7 +1326,7 @@ bool handleEffectCollisionForTrajectory(
     return false;
 }
 
-void queueCollisionObject(std::vector<GameObject*>& objects, int& count, int& capacity, GameObject* object) {
+void queueCollisionObject(gd::vector<GameObject*>& objects, int& count, int& capacity, GameObject* object) {
     if (count < capacity)
         objects.at(count) = object;
     else {
@@ -1344,7 +1339,7 @@ void queueCollisionObject(std::vector<GameObject*>& objects, int& count, int& ca
 void collisionCheckObjectsForTrajectory(
     GJBaseGameLayer* layer,
     PlayerObject* player,
-    std::vector<GameObject*>* objects,
+    gd::vector<GameObject*>* objects,
     int objectCount,
     float dt
 ) {
@@ -1750,7 +1745,7 @@ void ShowTrajectory::updateTrajectory(PlayLayer* pl) {
     if (!pl || !pl->m_player1)
         return;
 
-    auto totalTimer = std::chrono::steady_clock::now();
+    geode::utils::Timer totalTimer;
     auto& bot = Bot::get();
     if (!bot.showTrajectory) {
         clearTrajectory();
@@ -1796,7 +1791,7 @@ void ShowTrajectory::updateTrajectory(PlayLayer* pl) {
     hideFakePlayer(t.m_fakePlayer1);
     hideFakePlayer(t.m_fakePlayer2);
 
-    double totalMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - totalTimer).count();
+    auto totalMs = totalTimer.elapsed<>();
     g_lastTrajectoryRefreshMs = totalMs;
     if (shouldLogSlowTrajectory(totalMs)) {
         log::info(
@@ -2119,9 +2114,9 @@ void ShowTrajectory::uninit() {
 }
 
 class $modify(TrajectoryPlayLayer, PlayLayer) {
-    bool init(GJGameLevel* level, bool dontCreateObjects) {
+    bool init(GJGameLevel* level, bool useReplay, bool dontCreateObjects) {
         ShowTrajectory::uninit();
-        if (!PlayLayer::init(level, dontCreateObjects))
+        if (!PlayLayer::init(level, useReplay, dontCreateObjects))
             return false;
 
         ShowTrajectory::initForLayer(this);
@@ -2177,7 +2172,7 @@ class $modify(TrajectoryPauseLayer, PauseLayer) {
 };
 
 class $modify(TrajectoryBaseGameLayer, GJBaseGameLayer) {
-    void collisionCheckObjects(PlayerObject* player, std::vector<GameObject*>* objects, int objectCount, float dt) {
+    void collisionCheckObjects(PlayerObject* player, gd::vector<GameObject*>* objects, int objectCount, float dt) {
         if (ShowTrajectory::isFakePlayer(player)) {
             collisionCheckObjectsForTrajectory(this, player, objects, objectCount, dt);
             return;
@@ -2369,7 +2364,7 @@ class $modify(TrajectoryGameObject, GameObject) {
 };
 
 class $modify(TrajectoryEffectGameObject, EffectGameObject) {
-    void triggerObject(GJBaseGameLayer* layer, int id, std::vector<int> const* groups) {
+    void triggerObject(GJBaseGameLayer* layer, int id, gd::vector<int> const* groups) {
         if (trajectory().creatingTrajectory) {
             ShowTrajectory::snapshotObject(this);
             return;

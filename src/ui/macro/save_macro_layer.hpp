@@ -1,7 +1,5 @@
 #pragma once
 
-#include <asp/fs/std.hpp>
-
 #include "../../core/bot.hpp"
 #include "../../core/macro_conversion.hpp"
 #include "../../utils/utils.hpp"
@@ -87,20 +85,16 @@ class SaveMacroLayer : public geode::Popup {
                         ->show();
 
 #ifdef GEODE_IS_IOS
-                asp::fs::Path path =
+                std::filesystem::path path =
                     Mod::get()->getSaveDir() / "macros" / macroName;
 #else
-                asp::fs::Path path =
-                    Mod::get()->getSettingValue<asp::fs::Path>("macros_folder") / macroName;
+                std::filesystem::path path = Mod::get()->getSettingValue<std::filesystem::path>("macros_folder") / macroName;
 #endif
-                auto stdPathResult = path.toStdPath();
-                if (stdPathResult.isErr())
-                    return FLAlertLayer::create("Error", "There was an error accessing the macro folder.", "OK")->show();
                 std::string author = authorInput->getString();
                 std::string desc = descInput->getString();
 
                 int result =
-                    macro_conversion::save(Bot::get().replay, author, desc, stdPathResult.unwrap(), selectedFormat);
+                    macro_conversion::save(Bot::get().replay, author, desc, path, selectedFormat);
 
                 if (result != 0)
                     return FLAlertLayer::create(

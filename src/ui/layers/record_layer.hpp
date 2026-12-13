@@ -26,7 +26,7 @@ struct RecordSetting {
 
 const float ySettingPositions[6]{76.5f, 47.5f, 18.5f, -11.5f, -40.5f, -69.5f};
 
-class RecordLayer : public geode::Popup {
+class RecordLayer : public geode::Popup, public TextInputDelegate {
   public:
     CCMenuItemToggler *recording = nullptr;
     CCMenuItemToggler *playing = nullptr;
@@ -71,40 +71,40 @@ class RecordLayer : public geode::Popup {
 
     ~RecordLayer() override {
         if (widthInput) {
-            widthInput->unfocus();
-
+            widthInput->defocus();
+            widthInput->setDelegate(nullptr);
         }
         if (heightInput) {
-            heightInput->unfocus();
-
+            heightInput->defocus();
+            heightInput->setDelegate(nullptr);
         }
         if (bitrateInput) {
-            bitrateInput->unfocus();
-
+            bitrateInput->defocus();
+            bitrateInput->setDelegate(nullptr);
         }
         if (fpsInput) {
-            fpsInput->unfocus();
-
+            fpsInput->defocus();
+            fpsInput->setDelegate(nullptr);
         }
         if (codecInput) {
-            codecInput->unfocus();
-
+            codecInput->defocus();
+            codecInput->setDelegate(nullptr);
         }
         if (seedInput) {
-            seedInput->unfocus();
-
+            seedInput->defocus();
+            seedInput->setDelegate(nullptr);
         }
         if (speedhackInput) {
-            speedhackInput->unfocus();
-
+            speedhackInput->defocus();
+            speedhackInput->setDelegate(nullptr);
         }
         if (respawnInput) {
-            respawnInput->unfocus();
-
+            respawnInput->defocus();
+            respawnInput->setDelegate(nullptr);
         }
         if (tpsInput) {
-            tpsInput->unfocus();
-
+            tpsInput->defocus();
+            tpsInput->setDelegate(nullptr);
         }
         cocos2d::CCTouchDispatcher::get()->unregisterForcePrio(this);
         Bot::get().layer = nullptr;
@@ -125,7 +125,7 @@ class RecordLayer : public geode::Popup {
 
     virtual void onClose(cocos2d::CCObject *) override;
 
-    void textChanged(TextInput* node);
+    void textChanged(CCTextInputNode *node) override;
 
     void checkSpeedhack();
 

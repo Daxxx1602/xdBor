@@ -1,6 +1,4 @@
 #include "../core/bot.hpp"
-
-#include <asp/fs/std.hpp>
 #include "../ui/game/game_ui.hpp"
 #include "DSPRecorder.hpp"
 
@@ -102,7 +100,7 @@ class $modify(EndLevelLayer) {
 };
 
 class $modify(FMODAudioEngine) {
-    int playEffect(std::string path, float speed, float p2, float volume) {
+    int playEffect(gd::string path, float speed, float p2, float volume) {
         if (path == "explode_11.ogg" && Bot::get().renderer.recording) return 0;
         return FMODAudioEngine::playEffect(path, speed, p2, volume);
     }
@@ -203,11 +201,10 @@ class $modify(RendererPlayLayerHook, PlayLayer) {
 
 bool Renderer::shouldUseAPI() {
 #ifdef GEODE_IS_WINDOWS
-    asp::fs::Path ffmpegSettingPath =
-        Mod::get()->getSettingValue<asp::fs::Path>("ffmpeg_path");
-    auto ffmpegFilename = ffmpegSettingPath.filename();
-    bool foundExe = ffmpegSettingPath.exists() && ffmpegFilename &&
-        ffmpegFilename->string() == "ffmpebot.exe";
+    std::filesystem::path ffmpegSettingPath =
+        Mod::get()->getSettingValue<std::filesystem::path>("ffmpeg_path");
+    bool foundExe = std::filesystem::exists(ffmpegSettingPath) &&
+        geode::utils::string::pathToString(ffmpegSettingPath.filename()) == "ffmpebot.exe";
     if (foundExe)
         return false;
 #endif
@@ -240,10 +237,10 @@ bool Renderer::toggle() {
     bool foundApi = shouldUseAPI();
 
 #ifdef GEODE_IS_WINDOWS
-    asp::fs::Path ffmpegSettingPath =
-        Mod::get()->getSettingValue<asp::fs::Path>("ffmpeg_path");
-    bool foundExe = ffmpegSettingPath.exists() &&
-        ffmpegSettingPath.filename().string() == "ffmpebot.exe";
+    std::filesystem::path ffmpegSettingPath =
+        Mod::get()->getSettingValue<std::filesystem::path>("ffmpeg_path");
+    bool foundExe = std::filesystem::exists(ffmpegSettingPath) &&
+        geode::utils::string::pathToString(ffmpegSettingPath.filename()) == "ffmpebot.exe";
 #endif
 
     if (bot.renderer.recording) {
@@ -266,7 +263,7 @@ bool Renderer::toggle() {
             return false;
         }
         if (!foundApi)
-            bot.renderer.ffmpegPath = ffmpegSettingPath.string();
+            bot.renderer.ffmpegPath = geode::utils::string::pathToString(ffmpegSettingPath);
 #else
         if (!foundApi) {
             geode::createQuickPopup(
@@ -289,13 +286,13 @@ bool Renderer::toggle() {
         }
 
 #ifdef GEODE_IS_IOS
-        asp::fs::Path renderFolder = Mod::get()->getSaveDir() / "renders";
+        std::filesystem::path renderFolder = Mod::get()->getSaveDir() / "renders";
 #else
-        asp::fs::Path renderFolder =
-            Mod::get()->getSettingValue<asp::fs::Path>("render_folder");
+        std::filesystem::path renderFolder =
+            Mod::get()->getSettingValue<std::filesystem::path>("render_folder");
 #endif
 
-        if (!renderFolder.exists()) {
+        if (!std::filesystem::exists(renderFolder)) {
             if (!utils::file::createDirectoryAll(renderFolder).isOk()) {
                 FLAlertLayer::create("Error",
                     "There was an error getting the renders folder. ID: 11", "OK")->show();
@@ -374,9 +371,10 @@ void Renderer::start() {
         geode::utils::numToString(timestamp), extension);
 
 #ifdef GEODE_IS_IOS
-    path = (mod->getSaveDir() / "renders" / filename).string();
+    path = geode::utils::string::pathToString(mod->getSaveDir() / "renders" / filename);
 #else
-    path = (Mod::get()->getSettingValue<asp::fs::Path>("render_folder") / filename).string();
+    path = geode::utils::string::pathToString(
+        Mod::get()->getSettingValue<std::filesystem::path>("render_folder") / filename);
 #endif
 
     width  = geode::utils::numFromString<int>(
@@ -638,7 +636,7 @@ void Renderer::recordThread() {
 
     std::filesystem::path videoPath = path;
     std::filesystem::path tempPath  = videoPath.parent_path() /
-        ("temp_" + videoPath.filename().string());
+        ("temp_" + geode::utils::string::pathToString(videoPath.filename()));
 
     int sampleRate = 48000, audioChannels = 2;
     if (fmod && fmod->m_system)
@@ -665,14 +663,7 @@ void Renderer::recordThread() {
     }
 #ifdef GEODE_IS_WINDOWS
     else {
-        auto savePathResult = Mod::get()->getSaveDir().toStdPath();
-        if (savePathResult.isErr()) {
-            Loader::get()->queueInMainThread([] {
-                FLAlertLayer::create("Error", "Failed to access the temporary audio folder.", "OK")->show();
-            });
-            return;
-        }
-        std::filesystem::path tempWav = savePathResult.unwrap() / "temp_audio_file.wav";
+        std::filesystem::path tempWav = Mod::get()->getSaveDir() / "temp_audio_file.wav";
         if (!writePCMWav(tempWav, pcmSpan, fmod ? fmod->m_system : nullptr)) {
             Loader::get()->queueInMainThread([] {
                 FLAlertLayer::create("Error",
@@ -687,9 +678,9 @@ void Renderer::recordThread() {
             "\"{}\" -y -i \"{}\" -i \"{}\" -t {} -c:v copy {}"
             "-filter:a \"[1:a]adelay=0|0\" \"{}\"",
             ffmpegPath,
-            tempWav.string(),
+            geode::utils::string::pathToString(tempWav),
             path, capturedLastFrame, extraAudioArgs,
-            tempPath.string());
+            geode::utils::string::pathToString(tempPath));
 
         log::info("Renderer (recorded audio): {}", cmd);
         auto proc = subprocess::Popen(cmd);
@@ -765,7 +756,7 @@ static bool writePCMWav(const std::filesystem::path& outPath,
     data.append(reinterpret_cast<const char*>(pcm16.data()),   dataSize);
 
     auto span = std::span(reinterpret_cast<const unsigned char*>(data.data()), data.size());
-    return geode::utils::file::writeBinary(asp::fs::Path::fromStdPath(outPath), span).isOk();
+    return geode::utils::file::writeBinary(outPath, span).isOk();
 }
 
 void Renderer::showEndScreenIfNeeded() {

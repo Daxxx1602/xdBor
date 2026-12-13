@@ -27,10 +27,3 @@ CPMAddPackage("gh:maxnut/GDR-converter#71104a9")
 target_link_libraries(${PROJECT_NAME} sinaps libGDR GDRconverter)
 
 setup_geode_mod(${PROJECT_NAME})
-
-# Geode v6's Android virtual-hook address resolution must not construct
-# PlayLayer/GJBaseGameLayer during static initialization.
-if (ANDROID)
-    target_compile_options(${PROJECT_NAME} PRIVATE -include ${CMAKE_CURRENT_SOURCE_DIR}/src/virtual_address.hpp)
-    target_link_libraries(${PROJECT_NAME} ${CMAKE_DL_LIBS})
-endif()

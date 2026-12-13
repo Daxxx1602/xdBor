@@ -58,9 +58,11 @@ void Utils::setTextInputEnabled(
 
     input->getBGSprite()->setOpacity(enabled ? enabledBg : disabledBg);
     input->setEnabled(enabled);
-    input->getPlaceholderLabel()->setOpacity(enabled ? enabledText : disabledText);
+    input->getInputNode()->m_textLabel->setOpacity(enabled ? enabledText : disabledText);
 
     if (!enabled) {
-        input->unfocus();
+        input->getInputNode()->detachWithIME();
+        input->getInputNode()->onClickTrackNode(false);
+        input->getInputNode()->m_cursor->setVisible(false);
     }
 }

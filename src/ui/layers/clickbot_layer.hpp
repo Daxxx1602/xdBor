@@ -27,7 +27,7 @@ class ClickSettingsLayer : public geode::Popup {
     CCLabelBMFont *pitchLabel = nullptr;
 
     CCMenuItemToggler *disableToggle = nullptr;
-    async::TaskHolder<Result<std::optional<asp::fs::Path>>>
+    async::TaskHolder<Result<std::optional<std::filesystem::path>>>
         m_importTask;
 
     bool init(std::string button, geode::Popup *layer);

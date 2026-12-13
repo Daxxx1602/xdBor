@@ -6,7 +6,7 @@
 
 using namespace geode::prelude;
 
-class RenderSettingsLayer : public geode::Popup {
+class RenderSettingsLayer : public geode::Popup, public TextInputDelegate {
 
   public:
     SliderNode* sfxSlider = nullptr;
@@ -28,20 +28,20 @@ class RenderSettingsLayer : public geode::Popup {
   public:
     ~RenderSettingsLayer() override {
         if (argsInput) {
-            argsInput->unfocus();
-
+            argsInput->defocus();
+            argsInput->setDelegate(nullptr);
         }
         if (audioArgsInput) {
-            audioArgsInput->unfocus();
-
+            audioArgsInput->defocus();
+            audioArgsInput->setDelegate(nullptr);
         }
         if (secondsInput) {
-            secondsInput->unfocus();
-
+            secondsInput->defocus();
+            secondsInput->setDelegate(nullptr);
         }
         if (videoArgsInput) {
-            videoArgsInput->unfocus();
-
+            videoArgsInput->defocus();
+            videoArgsInput->setDelegate(nullptr);
         }
     }
 
@@ -57,7 +57,7 @@ class RenderSettingsLayer : public geode::Popup {
 
     void close(CCObject *) { keyBackClicked(); }
 
-    void textChanged(TextInput* node);
+    void textChanged(CCTextInputNode *node) override;
     void onSlider(CCObject *);
     void onDefaults(CCObject *);
     void showInfoPopup(CCObject *);

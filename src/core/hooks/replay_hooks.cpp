@@ -74,6 +74,11 @@ class $modify(PlayLayer) {
         PlayLayer::postUpdate(dt);
 
         auto& bot = Bot::get();
+        if (bot.tpsEnabled && Loader::get()->getLoadedMod("eclipse.eclipse-menu")) {
+            eclipse::config::setInternal("global.tpsbypass.toggle", true);
+            eclipse::config::setInternal("global.tpsbypass", static_cast<double>(bot.tps));
+        }
+
         if (m_fields->delayedLevelRestart != -1 &&
             m_fields->delayedLevelRestart <= Bot::getCurrentFrame()) {
             m_fields->delayedLevelRestart = -1;
@@ -103,12 +108,12 @@ class $modify(PlayLayer) {
         bot.ignoreRecordAction = false;
     }
 
-    bool init(GJGameLevel* level, bool dontCreateObjects) {
+    bool init(GJGameLevel* level, bool b1, bool b2) {
         auto& bot = Bot::get();
         bot.firstAttempt = true;
         bot.attemptStartFrame = 0;
         bot.updater.frameCount = 0;
-        if (!PlayLayer::init(level, dontCreateObjects))
+        if (!PlayLayer::init(level, b1, b2))
             return false;
         bot.currentSession = asp::time::SystemTime::now().timeSinceEpoch().millis();
         bot.lastAutoSaveFrame = 0;
@@ -248,15 +253,7 @@ class $modify(BGLHook, GJBaseGameLayer) {
                frame >= bot.replay.inputs[bot.currentAction].frame) {
             auto input = bot.replay.inputs[bot.currentAction];
             if (frame != bot.respawnFrame) {
-                if (input.hasPhysics) {
-                    PlayerObject* player = input.player2 ? m_player2 : m_player1;
-                    if (player) {
-                        player->setPosition({input.xPosition, input.yPosition});
-                        player->setRotation(input.rotation);
-                        player->m_platformerXVelocity = input.xVelocity;
-                        player->m_yVelocity = input.yVelocity;
-                    }
-                }
+                input.player2 = !input.player2;
 
                 m_fields->queuedMacroInputs++;
                 queueButton(input.button, input.down, input.player2, 0.0);
@@ -304,18 +301,18 @@ class $modify(BGLHook, GJBaseGameLayer) {
         }
     }
 
-    void handleButton(bool hold, int button, bool isPlayer1) {
+    void handleButton(bool hold, int button, bool player2) {
         auto& bot = Bot::get();
 
         if (bot.p2mirror && m_gameState.m_isDualMode && !bot.autoclicker) {
             GJBaseGameLayer::handleButton(
                 bot.mod->getSavedValue<bool>("p2_input_mirror_inverted") ? !hold : hold,
                 button,
-                !isPlayer1);
+                !player2);
         }
 
         if (bot.state == state::none)
-            return GJBaseGameLayer::handleButton(hold, button, isPlayer1);
+            return GJBaseGameLayer::handleButton(hold, button, player2);
 
         if (bot.state == state::playing) {
             bool queuedMacroInput = m_fields->queuedMacroInputs > 0;
@@ -326,7 +323,7 @@ class $modify(BGLHook, GJBaseGameLayer) {
                 !queuedMacroInput)
                 return;
 
-            return GJBaseGameLayer::handleButton(hold, button, isPlayer1);
+            return GJBaseGameLayer::handleButton(hold, button, player2);
         }
 
         int frame = Bot::getCurrentFrame();
@@ -335,23 +332,27 @@ class $modify(BGLHook, GJBaseGameLayer) {
             Bot::hasIncompatibleMods();
 
         if (bot.state != state::recording)
-            return GJBaseGameLayer::handleButton(hold, button, isPlayer1);
+            return GJBaseGameLayer::handleButton(hold, button, player2);
 
         if (bot.inputFixes)
             Bot::recordFrameFix(frame, m_player1, m_player2);
 
-        GJBaseGameLayer::handleButton(hold, button, isPlayer1);
+#ifdef GEODE_IS_MOBILE
+        m_allowedButtons.clear();
+#endif
+
+        GJBaseGameLayer::handleButton(hold, button, player2);
 
         if (!m_levelSettings->m_twoPlayerMode)
-            isPlayer1 = true;
+            player2 = false;
 
         if (!bot.ignoreRecordAction && !bot.creatingTrajectory && !m_player1->m_isDead) {
-            Bot::recordAction(frame, button, isPlayer1, hold);
+            Bot::recordAction(frame, button, player2, hold);
 
             if (bot.p2mirror && m_gameState.m_isDualMode)
                 Bot::recordAction(frame,
                                   button,
-                                  !isPlayer1,
+                                  !player2,
                                   bot.mod->getSavedValue<bool>("p2_input_mirror_inverted") ? !hold
                                                                                           : hold);
         }

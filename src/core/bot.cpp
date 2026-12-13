@@ -1,6 +1,4 @@
 #include "bot.hpp"
-
-#include <asp/fs/std.hpp>
 #include "bot_incompat.hpp"
 #include "macro_conversion.hpp"
 #include "../practice_fixes/practice_fixes.hpp"
@@ -98,7 +96,7 @@ void Bot::updatePitch(float value) {
     }
 }
 
-void Bot::recordAction(int frame, int button, bool isPlayer1, bool hold) {
+void Bot::recordAction(int frame, int button, bool player2, bool hold) {
     auto* pl = PlayLayer::get();
     if (!pl)
         return;
@@ -111,7 +109,7 @@ void Bot::recordAction(int frame, int button, bool isPlayer1, bool hold) {
     if (bot.tpsEnabled)
         bot.replay.framerate = bot.tps;
 
-    bool player2 = !isPlayer1;
+    player2 = !player2;
 
     for (int i = static_cast<int>(bot.replay.inputs.size()) - 1; i >= 0; --i) {
         auto& last = bot.replay.inputs[i];
@@ -137,18 +135,7 @@ void Bot::recordAction(int frame, int button, bool isPlayer1, bool hold) {
             return;
     }
 
-    ReplayInput input(frame, button, player2, hold);
-    PlayerObject* player = player2 ? pl->m_player2 : pl->m_player1;
-    if (player) {
-        auto position = player->getPosition();
-        input.xPosition = position.x;
-        input.yPosition = position.y;
-        input.rotation = player->getRotation();
-        input.xVelocity = player->m_platformerXVelocity;
-        input.yVelocity = player->m_yVelocity;
-        input.hasPhysics = true;
-    }
-    bot.replay.inputs.push_back(std::move(input));
+    bot.replay.inputs.emplace_back(frame, button, player2, hold);
 }
 
 void Bot::recordFrameFix(int frame, PlayerObject* p1, PlayerObject* p2) {
@@ -185,17 +172,14 @@ void Bot::autoSave(GJGameLevel* level, int number) {
 
     std::string levelName = level->m_levelName;
 #ifdef GEODE_IS_IOS
-    asp::fs::Path autoSavesPath = Mod::get()->getSaveDir() / "autosaves";
+    std::filesystem::path autoSavesPath = Mod::get()->getSaveDir() / "autosaves";
 #else
-    asp::fs::Path autoSavesPath = Mod::get()->getSettingValue<asp::fs::Path>("autosaves_folder");
+    std::filesystem::path autoSavesPath = Mod::get()->getSettingValue<std::filesystem::path>("autosaves_folder");
 #endif
-    if (!autoSavesPath.exists())
+    if (!std::filesystem::exists(autoSavesPath))
         return;
 
-    auto stdPathResult = autoSavesPath.toStdPath();
-    if (stdPathResult.isErr())
-        return;
-    std::filesystem::path path = stdPathResult.unwrap() / fmt::format("autosave_{}_{}", levelName, number);
+    std::filesystem::path path = autoSavesPath / fmt::format("autosave_{}_{}", levelName, number);
     std::string username =
         GJAccountManager::sharedState() ? GJAccountManager::sharedState()->m_username : "";
 
@@ -216,22 +200,17 @@ void Bot::tryAutosave(GJGameLevel* level, CheckpointObject* cp) {
         return;
 
 #ifdef GEODE_IS_IOS
-    asp::fs::Path autoSavesPath = bot.mod->getSaveDir() / "autosaves";
+    std::filesystem::path autoSavesPath = bot.mod->getSaveDir() / "autosaves";
 #else
-    asp::fs::Path autoSavesPath = bot.mod->getSettingValue<asp::fs::Path>("autosaves_folder");
+    std::filesystem::path autoSavesPath = bot.mod->getSettingValue<std::filesystem::path>("autosaves_folder");
 #endif
-    if (!autoSavesPath.exists()) {
+    if (!std::filesystem::exists(autoSavesPath)) {
         log::debug("Failed to access auto saves path.");
         return;
     }
 
-    auto stdPathResult = autoSavesPath.toStdPath();
-    if (stdPathResult.isErr()) {
-        log::debug("Failed to convert auto saves path.");
-        return;
-    }
     std::filesystem::path path =
-        stdPathResult.unwrap() / fmt::format("autosave_{}_{}", level->m_levelName, bot.currentSession);
+        autoSavesPath / fmt::format("autosave_{}_{}", level->m_levelName, bot.currentSession);
     std::error_code ec;
     std::filesystem::remove(path.string() + ".gdr2", ec);
     if (ec)

@@ -5,9 +5,6 @@
 #include <Geode/binding/GameObject.hpp>
 #include <Geode/binding/DashRingObject.hpp>
 
-#include <map>
-#include <unordered_map>
-
 using namespace geode::prelude;
 
 struct SupplementalPlayerState {
@@ -251,9 +248,9 @@ struct SupplementalPlayerState {
     #ifndef GEODE_IS_ANDROID
     std::unordered_map<int, GJPointDouble> m_rotateObjectsRelated;
     std::unordered_map<int, GameObject*> m_potentialSlopeMap;
-    std::unordered_set<int> m_usedRings;
+    std::unordered_set<int> m_ringRelatedSet;
     std::unordered_set<int> m_touchedRings;
-    std::map<int, bool> m_touchedForceIds;
+    std::map<int, bool> m_jumpPadRelated;
     std::vector<float> m_playerFollowFloats;
     std::vector<CCObject*> m_touchingRings;
     std::string m_currentRobotAnimation;
@@ -418,11 +415,9 @@ struct SupplementalPlayerState {
         m_unk838                        = p->m_unk838;
         m_stateOnGround                 = p->m_stateOnGround;
         m_stateUnk                      = p->m_stateUnk;
-#if GEODE_COMP_GD_VERSION < 22091
         m_stateNoStickX                 = p->m_stateNoStickX;
         m_stateNoStickY                 = p->m_stateNoStickY;
         m_stateUnk2                     = p->m_stateUnk2;
-#endif
         m_stateBoostX                   = p->m_stateBoostX;
         m_stateBoostY                   = p->m_stateBoostY;
         m_maybeStateForce2              = p->m_maybeStateForce2;
@@ -503,9 +498,9 @@ struct SupplementalPlayerState {
         #ifndef GEODE_IS_ANDROID
         m_rotateObjectsRelated          = p->m_rotateObjectsRelated;
         m_potentialSlopeMap             = p->m_potentialSlopeMap;
-        m_usedRings                = p->m_usedRings;
+        m_ringRelatedSet                = p->m_ringRelatedSet;
         m_touchedRings                  = p->m_touchedRings;
-        m_touchedForceIds                = p->m_touchedForceIds;
+        m_jumpPadRelated                = p->m_jumpPadRelated;
         m_playerFollowFloats            = p->m_playerFollowFloats;
         m_currentRobotAnimation         = p->m_currentRobotAnimation;
         m_touchingRings.clear();
@@ -671,11 +666,9 @@ struct SupplementalPlayerState {
         p->m_unk838                         = m_unk838;
         p->m_stateOnGround                  = m_stateOnGround;
         p->m_stateUnk                       = m_stateUnk;
-#if GEODE_COMP_GD_VERSION < 22091
         p->m_stateNoStickX                  = m_stateNoStickX;
         p->m_stateNoStickY                  = m_stateNoStickY;
         p->m_stateUnk2                      = m_stateUnk2;
-#endif
         p->m_stateBoostX                    = m_stateBoostX;
         p->m_stateBoostY                    = m_stateBoostY;
         p->m_maybeStateForce2               = m_maybeStateForce2;
@@ -758,9 +751,9 @@ struct SupplementalPlayerState {
         #ifndef GEODE_IS_ANDROID
         p->m_rotateObjectsRelated           = m_rotateObjectsRelated;
         p->m_potentialSlopeMap              = m_potentialSlopeMap;
-        p->m_usedRings                 = m_usedRings;
+        p->m_ringRelatedSet                 = m_ringRelatedSet;
         p->m_touchedRings                   = m_touchedRings;
-        p->m_touchedForceIds                 = m_touchedForceIds;
+        p->m_jumpPadRelated                 = m_jumpPadRelated;
         p->m_playerFollowFloats             = m_playerFollowFloats;
         p->m_currentRobotAnimation          = m_currentRobotAnimation;
         p->m_touchingRings->removeAllObjects();
@@ -782,7 +775,7 @@ struct SupplementalPlayLayerState {
     bool m_isPaused = false;
 
     #ifndef GEODE_IS_ANDROID
-    std::unordered_map<int, GameObjectPhysics> m_gameObjectPhysics;
+    gd::unordered_map<int, GameObjectPhysics> m_gameObjectPhysics;
     #endif
 
     SupplementalPlayLayerState() = default;

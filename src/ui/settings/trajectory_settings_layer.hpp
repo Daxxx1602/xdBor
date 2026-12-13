@@ -4,7 +4,7 @@
 
 using namespace geode::prelude;
 
-class TrajectorySettingsLayer : public geode::Popup {
+class TrajectorySettingsLayer : public geode::Popup, public TextInputDelegate {
 
   public:
     static TrajectorySettingsLayer* create() {
@@ -61,8 +61,8 @@ class TrajectorySettingsLayer : public geode::Popup {
         input = TextInput::create(50.f, "0");
         input->setPosition({68, 56});
         input->setScale(0.65f);
-        input->setFilter("0123456789");
-        input->setCallback([this](std::string const&) { textChanged(); });
+        input->getInputNode()->setAllowedChars("0123456789");
+        input->getInputNode()->setDelegate(this);
         input->setString(Mod::get()->getSavedValue<std::string>("trajectory_length").c_str());
         m_mainLayer->addChild(input);
 
@@ -122,7 +122,7 @@ class TrajectorySettingsLayer : public geode::Popup {
         color2->setColor(ccc3(130, 8, 8));
         input->setString("240");
 
-        textChanged();
+        textChanged(nullptr);
     }
 
     cocos2d::ccColor4F ccColor4FFromccColor4B(const cocos2d::ccColor4B& color) {
@@ -154,7 +154,7 @@ class TrajectorySettingsLayer : public geode::Popup {
         popup->show();
     }
 
-    void textChanged() {
+    void textChanged(CCTextInputNode*) override {
         std::string str = input->getString();
         int length = geode::utils::numFromString<int>(str).unwrapOr(0);
 

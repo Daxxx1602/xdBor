@@ -122,10 +122,10 @@ class RenderPresetsLayer : public geode::Popup {
     }
 
     void openRendersFolder(CCObject *) {
-        asp::fs::Path path =
-            Mod::get()->getSettingValue<asp::fs::Path>("render_folder");
+        std::filesystem::path path =
+            Mod::get()->getSettingValue<std::filesystem::path>("render_folder");
 
-        if (path.exists())
+        if (std::filesystem::exists(path))
             file::openFolder(path);
         else if (geode::utils::file::createDirectoryAll(path).isOk())
             file::openFolder(path);

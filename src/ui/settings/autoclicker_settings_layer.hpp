@@ -1,7 +1,7 @@
 #include "../../core/bot.hpp"
 #include "../../utils/utils.hpp"
 
-class AutoclickerLayer : public geode::Popup {
+class AutoclickerLayer : public geode::Popup, public TextInputDelegate {
 
   private:
     TextInput* holdInput = nullptr;
@@ -23,7 +23,7 @@ class AutoclickerLayer : public geode::Popup {
     CCMenuItemToggler* toggleP1 = nullptr;
     CCMenuItemToggler* toggleP2 = nullptr;
 
-    void textChanged() {
+    void textChanged(CCTextInputNode*) override {
         auto& bot = Bot::get();
         bot.holdFor = geode::utils::numFromString<int>(holdInput->getString()).unwrapOr(0);
         bot.releaseFor = geode::utils::numFromString<int>(releaseInput->getString()).unwrapOr(0);
@@ -84,9 +84,9 @@ class AutoclickerLayer : public geode::Popup {
         holdInput->setString(
             geode::utils::numToString(Mod::get()->getSavedValue<int64_t>("autoclicker_hold_for"))
                 .c_str());
-        holdInput->setCallback([this](std::string const&) { textChanged(); });
-        holdInput->setFilter("0123456789");
-        holdInput->setMaxCharCount(4);
+        holdInput->getInputNode()->setDelegate(this);
+        holdInput->getInputNode()->setAllowedChars("0123456789");
+        holdInput->getInputNode()->setMaxLabelLength(4);
         m_mainLayer->addChild(holdInput);
 
         releaseInput = TextInput::create(50, "Frames", "chatFont.fnt");
@@ -94,9 +94,9 @@ class AutoclickerLayer : public geode::Popup {
         releaseInput->setString(
             geode::utils::numToString(Mod::get()->getSavedValue<int64_t>("autoclicker_release_for"))
                 .c_str());
-        releaseInput->setCallback([this](std::string const&) { textChanged(); });
-        releaseInput->setFilter("0123456789");
-        releaseInput->setMaxCharCount(4);
+        releaseInput->getInputNode()->setDelegate(this);
+        releaseInput->getInputNode()->setAllowedChars("0123456789");
+        releaseInput->getInputNode()->setMaxLabelLength(4);
         m_mainLayer->addChild(releaseInput);
 
         // ------------------------
@@ -133,9 +133,9 @@ class AutoclickerLayer : public geode::Popup {
         holdInput2->setString(
             geode::utils::numToString(Mod::get()->getSavedValue<int64_t>("autoclicker_hold_for2"))
                 .c_str());
-        holdInput2->setCallback([this](std::string const&) { textChanged(); });
-        holdInput2->setFilter("0123456789");
-        holdInput2->setMaxCharCount(4);
+        holdInput2->getInputNode()->setDelegate(this);
+        holdInput2->getInputNode()->setAllowedChars("0123456789");
+        holdInput2->getInputNode()->setMaxLabelLength(4);
         m_mainLayer->addChild(holdInput2);
 
         releaseInput2 = TextInput::create(50, "Frames", "chatFont.fnt");
@@ -143,9 +143,9 @@ class AutoclickerLayer : public geode::Popup {
         releaseInput2->setString(geode::utils::numToString(
                                      Mod::get()->getSavedValue<int64_t>("autoclicker_release_for2"))
                                      .c_str());
-        releaseInput2->setCallback([this](std::string const&) { textChanged(); });
-        releaseInput2->setFilter("0123456789");
-        releaseInput2->setMaxCharCount(4);
+        releaseInput2->getInputNode()->setDelegate(this);
+        releaseInput2->getInputNode()->setAllowedChars("0123456789");
+        releaseInput2->getInputNode()->setMaxLabelLength(4);
         m_mainLayer->addChild(releaseInput2);
 
         toggleP1 =
@@ -173,7 +173,7 @@ class AutoclickerLayer : public geode::Popup {
         btn->setPosition({m_size.width / 2, 24});
         m_buttonMenu->addChild(btn);
 
-        textChanged();
+        textChanged(nullptr);
         updateInputs();
 
         return true;

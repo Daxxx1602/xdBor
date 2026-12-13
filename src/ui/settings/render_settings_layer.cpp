@@ -1,9 +1,9 @@
 #include "render_settings_layer.hpp"
 #include "../layers/record_layer.hpp"
 
-void RenderSettingsLayer::textChanged(TextInput* node) {
+void RenderSettingsLayer::textChanged(CCTextInputNode* node) {
 
-    if (secondsInput->getString() != "" && node == secondsInput) {
+    if (secondsInput->getString() != "" && node == secondsInput->getInputNode()) {
         std::string value = secondsInput->getString();
         if (value == ".")
             secondsInput->setString("0.");
@@ -107,14 +107,14 @@ bool RenderSettingsLayer::init() {
 
     argsInput = TextInput::create(170.f, "args", "chatFont.fnt");
     argsInput->setPosition(ccp(41.5f, 87.25f));
-    argsInput->setContentSize({139.f, argsInput->getContentSize().height});
+    argsInput->setWidth(139.f);
     argsInput->setString(mod->getSavedValue<std::string>("render_args"));
-    argsInput->setCallback([this](std::string const&) { textChanged(argsInput); });
+    argsInput->setDelegate(this);
     argsInput->setFilter(" 0123456789abcdefghijklmnopqrstuvwxyz-_:;.\"\\/[](){}+=<>|!*&'%@");
-    argsInput->setPlaceholderColor(ccc4(163, 135, 121, 255));
-    argsInput->getPlaceholderLabel()->setAnchorPoint({0.5f, 0.5f});
-    argsInput->getPlaceholderLabel()->setOpacity(150);
-    argsInput->getContentLabel()->setAnchorPoint({0.5f, 0.5f});
+    argsInput->getInputNode()->setLabelPlaceholderColor(ccc3(163, 135, 121));
+    argsInput->getInputNode()->m_textLabel->setAnchorPoint({0.5f, 0.5f});
+    argsInput->getInputNode()->m_textLabel->setOpacity(150);
+    argsInput->getInputNode()->m_textField->setAnchorPoint({0.5f, 0.5f});
     argsInput->getBGSprite()->setContentHeight(39.f);
 #ifndef GEODE_IS_IOS
     argsInput->getBGSprite()->setOpacity(usingApi ? 40 : 75);
@@ -136,14 +136,14 @@ bool RenderSettingsLayer::init() {
 
     audioArgsInput = TextInput::create(165.f, "audio args", "chatFont.fnt");
     audioArgsInput->setPosition(ccp(41.f, 55.25f));
-    audioArgsInput->setContentSize({142.25f, audioArgsInput->getContentSize().height});
+    audioArgsInput->setWidth(142.25f);
     audioArgsInput->setString(mod->getSavedValue<std::string>("render_audio_args"));
-    audioArgsInput->setCallback([this](std::string const&) { textChanged(audioArgsInput); });
+    audioArgsInput->setDelegate(this);
     audioArgsInput->setFilter(" 0123456789abcdefghijklmnopqrstuvwxyz-_:;.\"\\/[](){}+=<>|!*&'%@");
-    audioArgsInput->setPlaceholderColor(ccc4(163, 135, 121, 255));
-    audioArgsInput->getPlaceholderLabel()->setAnchorPoint({0.5f, 0.5f});
-    audioArgsInput->getPlaceholderLabel()->setOpacity(150);
-    audioArgsInput->getContentLabel()->setAnchorPoint({0.5f, 0.5f});
+    audioArgsInput->getInputNode()->setLabelPlaceholderColor(ccc3(163, 135, 121));
+    audioArgsInput->getInputNode()->m_textLabel->setAnchorPoint({0.5f, 0.5f});
+    audioArgsInput->getInputNode()->m_textLabel->setOpacity(150);
+    audioArgsInput->getInputNode()->m_textField->setAnchorPoint({0.5f, 0.5f});
     audioArgsInput->getBGSprite()->setContentHeight(39.f);
 #ifndef GEODE_IS_IOS
     audioArgsInput->getBGSprite()->setOpacity(usingApi ? 40 : 75);
@@ -165,18 +165,18 @@ bool RenderSettingsLayer::init() {
 
     videoArgsInput = TextInput::create(165.f, "video args", "chatFont.fnt");
     videoArgsInput->setPosition({41.f, 24.25f});
-    videoArgsInput->setContentSize({140.25f, videoArgsInput->getContentSize().height});
+    videoArgsInput->setWidth(140.25f);
 #ifndef GEODE_IS_IOS
     videoArgsInput->setString(mod->getSavedValue<std::string>("render_video_args"));
 #else
     videoArgsInput->setString(mod->getSavedValue<std::string>("render_video_args"));
 #endif
-    videoArgsInput->setCallback([this](std::string const&) { textChanged(videoArgsInput); });
+    videoArgsInput->setDelegate(this);
     videoArgsInput->setFilter(" 0123456789abcdefghijklmnopqrstuvwxyz-_:;.\"\\/[](){}+=<>|!*&'%@");
-    videoArgsInput->setPlaceholderColor(ccc4(163, 135, 121, 255));
-    videoArgsInput->getPlaceholderLabel()->setAnchorPoint({0.5f, 0.5f});
-    videoArgsInput->getPlaceholderLabel()->setOpacity(150);
-    videoArgsInput->getContentLabel()->setAnchorPoint({0.5f, 0.5f});
+    videoArgsInput->getInputNode()->setLabelPlaceholderColor(ccc3(163, 135, 121));
+    videoArgsInput->getInputNode()->m_textLabel->setAnchorPoint({0.5f, 0.5f});
+    videoArgsInput->getInputNode()->m_textLabel->setOpacity(150);
+    videoArgsInput->getInputNode()->m_textField->setAnchorPoint({0.5f, 0.5f});
     videoArgsInput->getBGSprite()->setContentHeight(39.f);
 #ifndef GEODE_IS_IOS
     videoArgsInput->getBGSprite()->setOpacity(75);
@@ -195,14 +195,14 @@ bool RenderSettingsLayer::init() {
     secondsInput = TextInput::create(47.f, "sec", "chatFont.fnt");
     secondsInput->setPosition(ccp(64.5f, -6.25f));
     secondsInput->setString(mod->getSavedValue<std::string>("render_seconds_after"));
-    secondsInput->setCallback([this](std::string const&) { textChanged(secondsInput); });
+    secondsInput->setDelegate(this);
     secondsInput->setFilter("0123456789.");
     secondsInput->setMaxCharCount(2);
-    secondsInput->setPlaceholderColor(ccc4(163, 135, 121, 255));
-    secondsInput->getPlaceholderLabel()->setAnchorPoint({0.5f, 0.5f});
-    secondsInput->getPlaceholderLabel()->setOpacity(150);
-    secondsInput->getContentLabel()->setAnchorPoint({0.5f, 0.5f});
-    secondsInput->setContentSize({30.75f, secondsInput->getContentSize().height});
+    secondsInput->getInputNode()->setLabelPlaceholderColor(ccc3(163, 135, 121));
+    secondsInput->getInputNode()->m_textLabel->setAnchorPoint({0.5f, 0.5f});
+    secondsInput->getInputNode()->m_textLabel->setOpacity(150);
+    secondsInput->getInputNode()->m_textField->setAnchorPoint({0.5f, 0.5f});
+    secondsInput->setWidth(30.75f);
     secondsInput->getBGSprite()->setContentHeight(41.25f);
     secondsInput->getBGSprite()->setOpacity(75);
     menu->addChild(secondsInput);
@@ -225,8 +225,8 @@ bool RenderSettingsLayer::init() {
     extensionInput->setPosition(ccp(209, -5));
     extensionInput->setString(
         Mod::get()->getSavedValue<std::string>("render_file_extension").c_str());
-    extensionInput->setCallback([this](std::string const&) { textChanged(extensionInput); });
-    extensionInput->setFilter("abcdefghijklmnñopqrstuvwxyz0123456789.");
+    extensionInput->getInputNode()->setDelegate(this);
+    extensionInput->getInputNode()->setAllowedChars("abcdefghijklmnñopqrstuvwxyz0123456789.");
     menu->addChild(extensionInput);
 
     lbl = CCLabelBMFont::create("Fade In:", "bigFont.fnt");
@@ -240,8 +240,8 @@ bool RenderSettingsLayer::init() {
     fadeInInput->setScale(0.5f);
     fadeInInput->setPosition(ccp(100, -32));
     fadeInInput->setString(Mod::get()->getSavedValue<std::string>("render_fade_in_time").c_str());
-    fadeInInput->setCallback([this](std::string const&) { textChanged(fadeInInput); });
-    fadeInInput->setFilter("0123456789.");
+    fadeInInput->getInputNode()->setDelegate(this);
+    fadeInInput->getInputNode()->setAllowedChars("0123456789.");
     menu->addChild(fadeInInput);
 
     CCMenuItemToggler* toggle =
@@ -264,8 +264,8 @@ bool RenderSettingsLayer::init() {
     fadeOutInput->setScale(0.5f);
     fadeOutInput->setPosition(ccp(100, -58));
     fadeOutInput->setString(Mod::get()->getSavedValue<std::string>("render_fade_out_time").c_str());
-    fadeOutInput->setCallback([this](std::string const&) { textChanged(fadeOutInput); });
-    fadeOutInput->setFilter("0123456789.");
+    fadeOutInput->getInputNode()->setDelegate(this);
+    fadeOutInput->getInputNode()->setAllowedChars("0123456789.");
     menu->addChild(fadeOutInput);
 
     toggle =
@@ -357,19 +357,19 @@ bool RenderSettingsLayer::init() {
 #ifndef GEODE_IS_IOS
     if (usingApi) {
         argsInput->setEnabled(false);
-        argsInput->getPlaceholderLabel()->setOpacity(100);
+        argsInput->getInputNode()->m_textLabel->setOpacity(100);
         audioArgsInput->setEnabled(false);
-        audioArgsInput->getPlaceholderLabel()->setOpacity(100);
+        audioArgsInput->getInputNode()->m_textLabel->setOpacity(100);
         extensionInput->setEnabled(false);
-        extensionInput->getPlaceholderLabel()->setOpacity(100);
+        extensionInput->getInputNode()->m_textLabel->setOpacity(100);
         extensionInput->getBGSprite()->setOpacity(40);
 
         fadeOutInput->setEnabled(false);
-        fadeOutInput->getPlaceholderLabel()->setOpacity(100);
+        fadeOutInput->getInputNode()->m_textLabel->setOpacity(100);
         fadeOutInput->getBGSprite()->setOpacity(40);
 
         fadeInInput->setEnabled(false);
-        fadeInInput->getPlaceholderLabel()->setOpacity(100);
+        fadeInInput->getInputNode()->m_textLabel->setOpacity(100);
         fadeInInput->getBGSprite()->setOpacity(40);
 
         sfxSlider->setEnabled(false);

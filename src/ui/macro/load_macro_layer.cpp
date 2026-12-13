@@ -1,6 +1,4 @@
 #include "load_macro_layer.hpp"
-
-#include <asp/fs/std.hpp>
 #include "../../core/macro_conversion.hpp"
 #include "../settings/autosave_settings_layer.hpp"
 #include "macro_editor.hpp"
@@ -31,7 +29,7 @@ class $modify(CCMenu) {
     }
 };
 
-void LoadMacroLayer::textChanged(TextInput* node) {
+void LoadMacroLayer::textChanged(CCTextInputNode* node) {
     search = geode::utils::string::toLower(node->getString());
     if (search != "") {
         searchOff->setVisible(true);
@@ -94,19 +92,20 @@ void LoadMacroLayer::onSelectAll(CCObject* obj) {
 
 LoadMacroLayer* LoadMacroLayer::create(geode::Popup* layer, geode::Popup* layer2, bool autosaves) {
 #ifdef GEODE_IS_IOS
-    asp::fs::Path macroPath = Mod::get()->getSaveDir() / "macros";
-    asp::fs::Path autosavePath = Mod::get()->getSaveDir() / "autosaves";
+    std::filesystem::path macroPath = Mod::get()->getSaveDir();
+    std::filesystem::path autosavePath = Mod::get()->getSaveDir();
 #else
-    asp::fs::Path macroPath = Mod::get()->getSettingValue<asp::fs::Path>("macros_folder");
-    asp::fs::Path autosavePath = Mod::get()->getSettingValue<asp::fs::Path>("autosaves_folder");
+    std::filesystem::path macroPath = Mod::get()->getSettingValue<std::filesystem::path>("macros_folder");
+    std::filesystem::path autosavePath = Mod::get()->getSettingValue<std::filesystem::path>("autosaves_folder");
 #endif
 
-    if (!macroPath.exists() && utils::file::createDirectoryAll(macroPath).isErr()) {
+    if (!std::filesystem::exists(macroPath) &&
+        utils::file::createDirectoryAll(macroPath).isErr()) {
         FLAlertLayer::create("Error", "There was an error getting the folder. ID: 6", "OK")->show();
         return nullptr;
     }
 
-    if (!autosavePath.exists() &&
+    if (!std::filesystem::exists(autosavePath) &&
         utils::file::createDirectoryAll(autosavePath).isErr()) {
         FLAlertLayer::create("Error", "There was an error getting the folder. ID: 61", "OK")->show();
         return nullptr;
@@ -145,18 +144,12 @@ void LoadMacroLayer::onImportMacro(CCObject*) {
             return;
 
 #ifdef GEODE_IS_IOS
-        asp::fs::Path folder = Mod::get()->getSaveDir() / "macros";
+        std::filesystem::path folder = Mod::get()->getSaveDir() / "macros";
 #else
-        asp::fs::Path folder = Mod::get()->getSettingValue<asp::fs::Path>("macros_folder");
+        std::filesystem::path folder = Mod::get()->getSettingValue<std::filesystem::path>("macros_folder");
 #endif
-        auto sourcePath = pathOpt.value().toStdPath();
-        auto targetDirectory = folder.toStdPath();
-        if (sourcePath.isErr() || targetDirectory.isErr()) {
-            FLAlertLayer::create("Error", "There was an error accessing the macro folder.", "OK")->show();
-            return;
-        }
 
-        auto importResult = macro_conversion::importFile(sourcePath.unwrap(), targetDirectory.unwrap());
+        auto importResult = macro_conversion::importFile(pathOpt.value(), folder);
         if (importResult.isErr()) {
             FLAlertLayer::create("Error", importResult.unwrapErr(), "OK")->show();
             return;
@@ -190,7 +183,7 @@ bool LoadMacroLayer::init(geode::Popup* layer, geode::Popup* layer2, bool autosa
 
     setTitle(isMerge ? "Merge Macro" : "Load Macro");
     m_title->setPositionY(m_title->getPositionY() + 5);
-    m_closeBtn->getDisplayNode()->setScale(0.6f);
+    m_closeBtn->getNormalImage()->setScale(0.6f);
 
     cocos2d::CCPoint offset =
         (CCDirector::sharedDirector()->getWinSize() - m_mainLayer->getContentSize()) / 2;
@@ -212,7 +205,7 @@ bool LoadMacroLayer::init(geode::Popup* layer, geode::Popup* layer2, bool autosa
 
         searchInput = TextInput::create(235, "Search Macro", "bigFont.fnt");
         searchInput->setPositionY(100);
-        searchInput->setCallback([this](std::string const&) { textChanged(searchInput); });
+        searchInput->setDelegate(this);
         menu->addChild(searchInput);
 
         CCSprite* emptyBtn = CCSprite::createWithSpriteFrameName("GJ_plainBtn_001.png");
@@ -225,7 +218,7 @@ bool LoadMacroLayer::init(geode::Popup* layer, geode::Popup* layer2, bool autosa
 #ifdef GEODE_IS_IOS
             file::openFolder(Mod::get()->getSaveDir() / (isAutosaves ? "autosaves" : "macros"));
 #else
-				file::openFolder(Mod::get()->getSettingValue<asp::fs::Path>(isAutosaves ? "autosaves_folder" : "macros_folder"));
+				file::openFolder(Mod::get()->getSettingValue<std::filesystem::path>(isAutosaves ? "autosaves_folder" : "macros_folder"));
 #endif
         });
         btn->setPosition(ccp(115, -121));
@@ -383,19 +376,12 @@ void LoadMacroLayer::addList(bool refresh, float prevScroll) {
     cocos2d::CCSize winSize = cocos2d::CCDirector::sharedDirector()->getWinSize();
 
 #ifdef GEODE_IS_IOS
-    asp::fs::Path path = Mod::get()->getSaveDir() / (isAutosaves ? "autosaves" : "macros");
+    std::filesystem::path path = Mod::get()->getSaveDir() / (isAutosaves ? "autosaves" : "macros");
 #else
-    asp::fs::Path path = Mod::get()->getSettingValue<asp::fs::Path>(
+    std::filesystem::path path = Mod::get()->getSettingValue<std::filesystem::path>(
         isAutosaves ? "autosaves_folder" : "macros_folder");
 #endif
-    auto macroPaths = file::readDirectory(path).unwrapOrDefault();
-    std::vector<std::filesystem::path> macros;
-    macros.reserve(macroPaths.size());
-    for (auto const& macroPath : macroPaths) {
-        auto stdPath = macroPath.toStdPath();
-        if (stdPath.isOk())
-            macros.push_back(std::move(stdPath).unwrap());
-    }
+    std::vector<std::filesystem::path> macros = file::readDirectory(path).unwrapOrDefault();
 
     CCArray* cells = CCArray::create();
 
@@ -407,9 +393,9 @@ void LoadMacroLayer::addList(bool refresh, float prevScroll) {
             continue;
 
         std::string name =
-            macros[i].filename().string()
+            geode::utils::string::pathToString(macros[i].filename())
                 .substr(0,
-                        macros[i].filename().string().find_last_of('.'));
+                        geode::utils::string::pathToString(macros[i].filename()).find_last_of('.'));
 
         if (macros[i].extension() == ".json")
             name = name.substr(0, name.find_last_of('.'));
@@ -610,7 +596,7 @@ bool MacroCell::init(std::filesystem::path path,
 
     std::string subText = Utils::formatTime(date) + " | ";
 
-    subText += autosave ? "Auto Save" : path.extension().string();
+    subText += autosave ? "Auto Save" : geode::utils::string::pathToString(path.extension());
 
     lbl = CCLabelBMFont::create(subText.c_str(), "chatFont.fnt");
 

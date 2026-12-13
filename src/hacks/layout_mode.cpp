@@ -43,7 +43,7 @@ class $modify(LayoutModePL, PlayLayer) {
 };
 
 class $modify(LayoutModeGO, GameObject) {
-    void addGlow(std::string p0) {
+    void addGlow(gd::string p0) {
         auto pl = PlayLayer::get();
         GameObject::addGlow(std::move(p0));
         if (!pl) return;
