@@ -253,8 +253,17 @@ class $modify(BGLHook, GJBaseGameLayer) {
                frame >= bot.replay.inputs[bot.currentAction].frame) {
             auto input = bot.replay.inputs[bot.currentAction];
             if (frame != bot.respawnFrame) {
-                input.player2 = !input.player2;
+                if (input.hasPhysics) {
+                    PlayerObject* player = input.player2 ? m_player1 : m_player2;
+                    if (player) {
+                        player->setPosition({input.xPosition, input.yPosition});
+                        player->setRotation(input.rotation);
+                        player->m_platformerXVelocity = input.xVelocity;
+                        player->m_yVelocity = input.yVelocity;
+                    }
+                }
 
+                input.player2 = !input.player2;
                 m_fields->queuedMacroInputs++;
                 queueButton(input.button, input.down, input.player2, 0.0);
             }
