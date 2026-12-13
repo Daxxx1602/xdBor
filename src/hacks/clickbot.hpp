@@ -35,7 +35,7 @@ struct matjson::Serialize<ClickSetting> {
         matjson::Value obj;
 
         obj["disabled"] = sett.disabled;
-        obj["path"] = geode::utils::string::pathToString(sett.path);
+        obj["path"] = sett.path.string();
         obj["volume"] = sett.volume;
         obj["pitch"] = sett.pitch;
 
