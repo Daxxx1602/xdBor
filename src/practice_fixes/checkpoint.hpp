@@ -5,6 +5,8 @@
 #include <Geode/binding/GameObject.hpp>
 #include <Geode/binding/DashRingObject.hpp>
 
+#include <unordered_map>
+
 using namespace geode::prelude;
 
 struct SupplementalPlayerState {
@@ -779,7 +781,7 @@ struct SupplementalPlayLayerState {
     bool m_isPaused = false;
 
     #ifndef GEODE_IS_ANDROID
-    gd::unordered_map<int, GameObjectPhysics> m_gameObjectPhysics;
+    std::unordered_map<int, GameObjectPhysics> m_gameObjectPhysics;
     #endif
 
     SupplementalPlayLayerState() = default;
