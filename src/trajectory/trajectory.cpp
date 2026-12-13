@@ -352,7 +352,7 @@ float advanceGameClock(PlayLayer* pl, PlayerObject* p1, PlayerObject* p2) {
         timeWarp = 1.f;
 
     pl->m_gameState.m_totalTime += physicsSeconds;
-    pl->m_gameState.m_levelTime += physicsSeconds / timeWarp;
+    pl->m_gameState.m_bestTime += physicsSeconds / timeWarp;
     pl->m_gameState.m_currentProgress++;
     pl->m_gameState.m_unkUint5 += static_cast<int>(std::round(timeWarp * 1000.f));
 
