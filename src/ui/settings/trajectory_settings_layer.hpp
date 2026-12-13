@@ -122,7 +122,7 @@ class TrajectorySettingsLayer : public geode::Popup {
         color2->setColor(ccc3(130, 8, 8));
         input->setString("240");
 
-        textChanged(nullptr);
+        textChanged();
     }
 
     cocos2d::ccColor4F ccColor4FFromccColor4B(const cocos2d::ccColor4B& color) {
