@@ -32,5 +32,5 @@ setup_geode_mod(${PROJECT_NAME})
 # PlayLayer/GJBaseGameLayer during static initialization.
 if (ANDROID)
     target_compile_options(${PROJECT_NAME} PRIVATE -include ${CMAKE_CURRENT_SOURCE_DIR}/src/virtual_address.hpp)
-    target_link_libraries(${PROJECT_NAME} PRIVATE ${CMAKE_DL_LIBS})
+    target_link_libraries(${PROJECT_NAME} ${CMAKE_DL_LIBS})
 endif()
