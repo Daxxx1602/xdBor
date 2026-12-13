@@ -33,7 +33,9 @@ $execute {
 
 };
 
-class $modify(GJBaseGameLayer) {
+class $modify(XdBotClickbotBaseLayer, GJBaseGameLayer) {
+
+    using geode::Modify<XdBotClickbotBaseLayer, GJBaseGameLayer>::Modify;
     
     void handleButton(bool hold, int button, bool player2) {
         GJBaseGameLayer::handleButton(hold, button, player2);
