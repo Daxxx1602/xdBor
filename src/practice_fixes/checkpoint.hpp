@@ -415,9 +415,11 @@ struct SupplementalPlayerState {
         m_unk838                        = p->m_unk838;
         m_stateOnGround                 = p->m_stateOnGround;
         m_stateUnk                      = p->m_stateUnk;
+#if GEODE_COMP_GD_VERSION < 22091
         m_stateNoStickX                 = p->m_stateNoStickX;
         m_stateNoStickY                 = p->m_stateNoStickY;
         m_stateUnk2                     = p->m_stateUnk2;
+#endif
         m_stateBoostX                   = p->m_stateBoostX;
         m_stateBoostY                   = p->m_stateBoostY;
         m_maybeStateForce2              = p->m_maybeStateForce2;
@@ -666,9 +668,11 @@ struct SupplementalPlayerState {
         p->m_unk838                         = m_unk838;
         p->m_stateOnGround                  = m_stateOnGround;
         p->m_stateUnk                       = m_stateUnk;
+#if GEODE_COMP_GD_VERSION < 22091
         p->m_stateNoStickX                  = m_stateNoStickX;
         p->m_stateNoStickY                  = m_stateNoStickY;
         p->m_stateUnk2                      = m_stateUnk2;
+#endif
         p->m_stateBoostX                    = m_stateBoostX;
         p->m_stateBoostY                    = m_stateBoostY;
         p->m_maybeStateForce2               = m_maybeStateForce2;
