@@ -1,5 +1,7 @@
 #include "clickbot_layer.hpp"
 
+#include <asp/fs/std.hpp>
+
 void ClickbotLayer::updateLabels() {
     auto &bot = Bot::get();
 
