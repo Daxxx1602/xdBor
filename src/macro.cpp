@@ -134,7 +134,7 @@ std::vector<uint8_t> exportGDR2(Macro const& macro) {
         : static_cast<int>(std::lround(macro.gameVersion * 10000.f));
     writer.writeVarint(static_cast<uint64_t>(std::max(gameVersion, 0)));
     writer.writeBE(static_cast<double>(macro.framerate));
-    writer.writeVarint(static_cast<uint64_t>(macro.seed));
+    writer.writeVarint(std::min<uint64_t>(static_cast<uint64_t>(macro.seed), static_cast<uint64_t>(std::numeric_limits<int>::max())));
     writer.writeVarint(static_cast<uint64_t>(std::max(macro.coins, 0)));
     writer.writeBool(macro.ldm);
     writer.writeBool(macro.platformer);
@@ -509,6 +509,7 @@ void Macro::updateInfo(PlayLayer* pl) {
         g.macro.author = "N/A";
 
     g.macro.platformer = pl->m_levelSettings->m_platformerMode;
+    g.macro.gameVersion = GEODE_GD_VERSION;
     g.macro.botInfo.name = "xdBot";
     g.macro.botInfo.version = xdBotVersion;
     g.macro.xdBotMacro = true;
