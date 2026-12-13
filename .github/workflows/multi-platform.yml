@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - "main"
+      - "slideglide-clean-port"
 
 jobs:
   build:
