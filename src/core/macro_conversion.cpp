@@ -1,5 +1,7 @@
 #include "macro_conversion.hpp"
 
+#include <asp/fs/std.hpp>
+
 using namespace geode::prelude;
 
 namespace macro_conversion {
@@ -51,7 +53,7 @@ LoadResult load(std::filesystem::path const& path) {
         return result;
     }
 
-    auto readResult = geode::utils::file::readBinary(asp::fs::Path(path.string()));
+    auto readResult = geode::utils::file::readBinary(asp::fs::Path::fromStdPath(path));
     if (readResult.isErr()) {
         log::error("Failed to read macro file {}: {}", path, readResult.unwrapErr());
         return result;
@@ -104,7 +106,7 @@ int save(BotReplay& replay,
     if (data.empty())
         return 23;
 
-    auto writeResult = geode::utils::file::writeBinary(asp::fs::Path(finalPath.string()), data);
+    auto writeResult = geode::utils::file::writeBinary(asp::fs::Path::fromStdPath(finalPath), data);
     if (writeResult.isErr()) {
         log::error("Failed to write file: {}", writeResult.unwrapErr());
         return 20;
@@ -140,7 +142,7 @@ Result<ImportResult> importFile(std::filesystem::path const& sourcePath,
     if (exportResult.isErr())
         return Err(exportResult.unwrapErr());
 
-    auto writeResult = geode::utils::file::writeBinary(asp::fs::Path(targetPath.string()), exportResult.unwrap());
+    auto writeResult = geode::utils::file::writeBinary(asp::fs::Path::fromStdPath(targetPath), exportResult.unwrap());
     if (writeResult.isErr())
         return Err(fmt::format("Failed to write macro file: {}", writeResult.unwrapErr()));
 
