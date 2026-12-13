@@ -7,6 +7,8 @@
 #include <array>
 #include <bit>
 #include <cstring>
+#include <algorithm>
+#include <limits>
 #include <optional>
 #include <span>
 
