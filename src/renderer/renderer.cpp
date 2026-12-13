@@ -1,4 +1,6 @@
 #include "../core/bot.hpp"
+
+#include <asp/fs/std.hpp>
 #include "../ui/game/game_ui.hpp"
 #include "DSPRecorder.hpp"
 
