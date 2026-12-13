@@ -200,23 +200,18 @@ class $modify(BGLHook, GJBaseGameLayer) {
     bool macroInput = false;
   };
 
-  void processCommands(float dt, bool isHalfTick, bool isLastTick) {
+  void processQueuedButtons(float dt, bool clearInputQueue) {
     auto& g = Global::get();
-
     PlayLayer* pl = PlayLayer::get();
 
-    if (!pl) {
-      // handlePlaying(Global::getCurrentFrame(true));
-      // log::debug("{}", Global::getCurrentFrame(true));
-      return GJBaseGameLayer::processCommands(dt, isHalfTick, isLastTick);
-    }
+    if (!pl)
+      return GJBaseGameLayer::processQueuedButtons(dt, clearInputQueue);
 
     Global::updateSeed();
 
     bool rendering = g.renderer.recording || g.renderer.recordingAudio;
 
     if (g.state != state::none || rendering) {
-
       if (!g.firstAttempt) {
         g.renderer.dontRender = false;
         g.renderer.dontRecordAudio = false;
@@ -233,31 +228,33 @@ class $modify(BGLHook, GJBaseGameLayer) {
       }
 
       if (g.previousFrame == frame && frame != 0 && g.macro.xdBotMacro)
-        return GJBaseGameLayer::processCommands(dt, isHalfTick, isLastTick);
-
+        return GJBaseGameLayer::processQueuedButtons(dt, clearInputQueue);
     }
 
-    GJBaseGameLayer::processCommands(dt, isHalfTick, isLastTick);
-
-    if (g.state == state::none)
-      return;
-
     int frame = Global::getCurrentFrame();
-    g.previousFrame = frame;
 
     if (g.macro.xdBotMacro && g.restart && !m_levelEndAnimationStarted) {
-      if ((m_levelSettings->m_platformerMode && g.state != state::none) || g.renderer.recording || g.renderer.recordingAudio)
+      if ((m_levelSettings->m_platformerMode && g.state != state::none) ||
+          rendering || g.renderer.recordingAudio)
         return pl->resetLevelFromStart();
       else
         return pl->resetLevel();
     }
 
+    // Apply saved corrections before queued inputs are processed, matching the
+    // frame order used by the Slideglide port.
+    if (g.state == state::playing)
+      handlePlaying(frame);
+
+    GJBaseGameLayer::processQueuedButtons(dt, clearInputQueue);
+
+    if (g.state == state::none)
+      return;
+
+    g.previousFrame = frame;
+
     if (g.state == state::recording)
       handleRecording(frame);
-
-    if (g.state == state::playing)
-      handlePlaying(Global::getCurrentFrame());
-
   }
 
   void handleRecording(int frame) {
@@ -304,7 +301,7 @@ class $modify(BGLHook, GJBaseGameLayer) {
       }
     }
 
-    if (!g.frameFixes || g.macro.inputs.empty()) return;
+    if (!g.frameFixes) return;
 
     if (!g.macro.frameFixes.empty())
       if (1.f / Global::getTPS() * (frame - g.macro.frameFixes.back().frame) < 1.f / g.frameFixesLimit)
