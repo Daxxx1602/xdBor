@@ -190,7 +190,7 @@ bool LoadMacroLayer::init(geode::Popup* layer, geode::Popup* layer2, bool autosa
 
     setTitle(isMerge ? "Merge Macro" : "Load Macro");
     m_title->setPositionY(m_title->getPositionY() + 5);
-    m_closeBtn->getNormalImage()->setScale(0.6f);
+    m_closeBtn->getDisplayNode()->setScale(0.6f);
 
     cocos2d::CCPoint offset =
         (CCDirector::sharedDirector()->getWinSize() - m_mainLayer->getContentSize()) / 2;
