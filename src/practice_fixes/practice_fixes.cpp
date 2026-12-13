@@ -516,35 +516,3 @@ class $modify(FixPlayerObject, PlayerObject) {
             PlayerObject::releaseAllButtons();
     }
 };
-
-class $modify(FixUILayer, UILayer) {
-    static void onModify(auto& self) {
-        (void)self.setHookPriority("UILayer::handleKeypress", -0x500000);
-    }
-
-    void handleKeypress(enumKeyCodes key, bool down, double timestamp) {
-        auto* pl = PlayLayer::get();
-        bool shouldPreserve = pl
-            && PracticeFix::shouldEnable()
-            && down
-            && key == enumKeyCodes::KEY_R
-            && pl->m_checkpointArray->count() > 0;
-
-        if (shouldPreserve)
-            heldButtonState().capture(pl);
-
-        bool p1Jumping = m_p1Jumping;
-        bool p2Jumping = m_p2Jumping;
-        int p1TouchId = m_p1TouchId;
-        int p2TouchId = m_p2TouchId;
-
-        UILayer::handleKeypress(key, down, timestamp);
-
-        if (shouldPreserve) {
-            m_p1Jumping = p1Jumping;
-            m_p2Jumping = p2Jumping;
-            m_p1TouchId = p1TouchId;
-            m_p2TouchId = p2TouchId;
-        }
-    }
-};
