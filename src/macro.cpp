@@ -11,6 +11,7 @@
 #include <limits>
 #include <optional>
 #include <span>
+#include <map>
 
 namespace {
 
@@ -155,6 +156,10 @@ std::optional<Macro> Macro::importGDR2(std::vector<uint8_t> const& data) {
     uint64_t p1Frame = 0;
     uint64_t p2Frame = 0;
     const bool hasInputExtensions = !inputTag.empty();
+    // GDR2's standard PhysicsInput extension ("Phys") stores a position and
+    // rotation snapshot alongside each input. Merge the per-player snapshots
+    // by frame so xdBot's existing frame-fix playback can apply them.
+    std::map<int, gdr::FrameFix> physicsFrameFixes;
 
     for (uint64_t i = 0; i < inputCount; ++i) {
         uint64_t packed = 0;
@@ -168,15 +173,49 @@ std::optional<Macro> Macro::importGDR2(std::vector<uint8_t> const& data) {
         if (delta > static_cast<uint64_t>(std::numeric_limits<int>::max()) - frameBase)
             return std::nullopt;
         frameBase += delta;
-        macro.inputs.emplace_back(static_cast<int>(frameBase), button, player2, down);
+        const int frame = static_cast<int>(frameBase);
+        macro.inputs.emplace_back(frame, button, player2, down);
 
         if (hasInputExtensions) {
             uint64_t inputExtensionSize = 0;
             if (!reader.readVarint(inputExtensionSize) ||
-                !reader.skip(static_cast<size_t>(inputExtensionSize)))
+                inputExtensionSize > reader.remainingEstimate())
                 return std::nullopt;
+
+            std::vector<uint8_t> extension(static_cast<size_t>(inputExtensionSize));
+            if (inputExtensionSize > 0 &&
+                !reader.readBytes(extension.data(), extension.size()))
+                return std::nullopt;
+
+            if (inputTag == "Phys") {
+                GDR2Reader extensionReader(extension);
+                float x = 0.f;
+                float y = 0.f;
+                float rotation = 0.f;
+                double xVelocity = 0.0;
+                double yVelocity = 0.0;
+                if (!extensionReader.readBE(x) ||
+                    !extensionReader.readBE(y) ||
+                    !extensionReader.readBE(rotation) ||
+                    !extensionReader.readBE(xVelocity) ||
+                    !extensionReader.readBE(yVelocity))
+                    return std::nullopt;
+
+                auto [it, inserted] = physicsFrameFixes.try_emplace(frame);
+                auto& fix = it->second;
+                if (inserted) fix.frame = frame;
+
+                auto& player = player2 ? fix.p2 : fix.p1;
+                player.pos = cocos2d::CCPoint{x, y};
+                player.rotation = rotation;
+                player.rotate = true;
+            }
         }
     }
+
+    macro.frameFixes.reserve(physicsFrameFixes.size());
+    for (auto const& [frame, fix] : physicsFrameFixes)
+        macro.frameFixes.push_back(fix);
 
     macro.xdBotMacro = macro.botInfo.name == "xdBot";
     return macro;
