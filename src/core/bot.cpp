@@ -1,4 +1,6 @@
 #include "bot.hpp"
+
+#include <asp/fs/std.hpp>
 #include "bot_incompat.hpp"
 #include "macro_conversion.hpp"
 #include "../practice_fixes/practice_fixes.hpp"
@@ -183,14 +185,14 @@ void Bot::autoSave(GJGameLevel* level, int number) {
 
     std::string levelName = level->m_levelName;
 #ifdef GEODE_IS_IOS
-    std::filesystem::path autoSavesPath = Mod::get()->getSaveDir() / "autosaves";
+    asp::fs::Path autoSavesPath = Mod::get()->getSaveDir() / "autosaves";
 #else
-    std::filesystem::path autoSavesPath = Mod::get()->getSettingValue<std::filesystem::path>("autosaves_folder");
+    asp::fs::Path autoSavesPath = Mod::get()->getSettingValue<asp::fs::Path>("autosaves_folder");
 #endif
-    if (!std::filesystem::exists(autoSavesPath))
+    if (!autoSavesPath.exists())
         return;
 
-    std::filesystem::path path = autoSavesPath / fmt::format("autosave_{}_{}", levelName, number);
+    std::filesystem::path path = autoSavesPath.toStdPath() / fmt::format("autosave_{}_{}", levelName, number);
     std::string username =
         GJAccountManager::sharedState() ? GJAccountManager::sharedState()->m_username : "";
 
