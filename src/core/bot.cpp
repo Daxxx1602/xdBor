@@ -192,7 +192,10 @@ void Bot::autoSave(GJGameLevel* level, int number) {
     if (!autoSavesPath.exists())
         return;
 
-    std::filesystem::path path = autoSavesPath.toStdPath() / fmt::format("autosave_{}_{}", levelName, number);
+    auto stdPathResult = autoSavesPath.toStdPath();
+    if (stdPathResult.isErr())
+        return;
+    std::filesystem::path path = stdPathResult.unwrap() / fmt::format("autosave_{}_{}", levelName, number);
     std::string username =
         GJAccountManager::sharedState() ? GJAccountManager::sharedState()->m_username : "";
 
@@ -222,8 +225,13 @@ void Bot::tryAutosave(GJGameLevel* level, CheckpointObject* cp) {
         return;
     }
 
+    auto stdPathResult = autoSavesPath.toStdPath();
+    if (stdPathResult.isErr()) {
+        log::debug("Failed to convert auto saves path.");
+        return;
+    }
     std::filesystem::path path =
-        autoSavesPath.toStdPath() / fmt::format("autosave_{}_{}", level->m_levelName, bot.currentSession);
+        stdPathResult.unwrap() / fmt::format("autosave_{}_{}", level->m_levelName, bot.currentSession);
     std::error_code ec;
     std::filesystem::remove(path.string() + ".gdr2", ec);
     if (ec)
