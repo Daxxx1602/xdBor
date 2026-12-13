@@ -1,5 +1,7 @@
 #pragma once
 
+#include <asp/fs/std.hpp>
+
 #include "../../core/bot.hpp"
 #include "../../core/macro_conversion.hpp"
 #include "../../utils/utils.hpp"
