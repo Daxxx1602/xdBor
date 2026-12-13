@@ -285,12 +285,14 @@ std::optional<Macro> Macro::importGDR2(std::vector<uint8_t> const& data) {
     if (macro.botInfo.name == "xdBot" && !replayExtension.empty()) {
         GDR2Reader extensionReader(replayExtension);
         uint64_t frameFixCount = 0;
-        if (!extensionReader.readVarint(frameFixCount) ||
-            frameFixCount > extensionReader.remainingEstimate() / 26)
-            return std::nullopt;
+        bool validExtension = extensionReader.readVarint(frameFixCount) &&
+            frameFixCount <= extensionReader.remainingEstimate() / 26;
 
-        macro.frameFixes.reserve(static_cast<size_t>(frameFixCount));
-        for (uint64_t i = 0; i < frameFixCount; ++i) {
+        std::vector<gdr::FrameFix> parsedFrameFixes;
+        if (validExtension)
+            parsedFrameFixes.reserve(static_cast<size_t>(frameFixCount));
+
+        for (uint64_t i = 0; validExtension && i < frameFixCount; ++i) {
             uint64_t frame = 0;
             gdr::FrameFix fix{};
             if (!extensionReader.readVarint(frame) ||
@@ -302,12 +304,19 @@ std::optional<Macro> Macro::importGDR2(std::vector<uint8_t> const& data) {
                 !extensionReader.readBE(fix.p2.pos.x) ||
                 !extensionReader.readBE(fix.p2.pos.y) ||
                 !extensionReader.readBE(fix.p2.rotation) ||
-                !extensionReader.readBool(fix.p2.rotate))
-                return std::nullopt;
+                !extensionReader.readBool(fix.p2.rotate)) {
+                validExtension = false;
+                break;
+            }
 
             fix.frame = static_cast<int>(frame) + 1;
-            macro.frameFixes.push_back(fix);
+            parsedFrameFixes.push_back(fix);
         }
+
+        // Unknown xdBot replay extensions should not prevent otherwise valid
+        // inputs from loading. Only accept this extension if it parses fully.
+        if (validExtension && extensionReader.remainingEstimate() == 0)
+            macro.frameFixes = std::move(parsedFrameFixes);
     }
 
     uint64_t deathCount = 0;
