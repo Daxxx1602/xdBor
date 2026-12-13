@@ -4,7 +4,9 @@
 #include <Geode/modify/CheckpointObject.hpp>
 #include <Geode/modify/PlayLayer.hpp>
 
-class $modify(GJBaseGameLayer) {
+class $modify(XdBotPracticeBaseLayer, GJBaseGameLayer) {
+
+    using geode::Modify<XdBotPracticeBaseLayer, GJBaseGameLayer>::Modify;
 
   void toggleFlipped(bool p0, bool p1) {
     if (Mod::get()->getSavedValue<bool>("no_mirror_portal"))
@@ -61,7 +63,9 @@ class $modify(CheckpointObject) {
   }
 };
 
-class $modify(PlayLayer) {
+class $modify(XdBotPracticePlayLayer, PlayLayer) {
+
+    using geode::Modify<XdBotPracticePlayLayer, PlayLayer>::Modify;
 
   void storeCheckpoint(CheckpointObject * cp) {
     if (!cp) return PlayLayer::storeCheckpoint(cp);
