@@ -43,7 +43,9 @@ class $modify(CCCircleWave) {
 
 };
 
-class $modify(PlayLayer) {
+class $modify(XdBotRendererPlayLayer, PlayLayer) {
+
+    using geode::Modify<XdBotRendererPlayLayer, PlayLayer>::Modify;
 
     void showCompleteText() {
         PlayLayer::showCompleteText();
@@ -89,7 +91,9 @@ class $modify(FMODAudioEngine) {
 
 };
 
-class $modify(GJBaseGameLayer) {
+class $modify(XdBotRendererBaseLayer, GJBaseGameLayer) {
+
+    using geode::Modify<XdBotRendererBaseLayer, GJBaseGameLayer>::Modify;
     void update(float dt) {
         GJBaseGameLayer::update(dt);
         auto& g = Global::get();
