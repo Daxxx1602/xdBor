@@ -10,7 +10,9 @@ class $modify(LevelTools) {
     }
 };
 
-class $modify(PlayLayer) {
+class $modify(XdBotLayoutPlayLayer, PlayLayer) {
+
+    using geode::Modify<XdBotLayoutPlayLayer, PlayLayer>::Modify;
 
     void addObject(GameObject * obj) {
         if (!Global::get().layoutMode) return PlayLayer::addObject(obj);
