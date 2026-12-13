@@ -396,6 +396,9 @@ std::optional<Macro> Macro::importGDR2(std::vector<uint8_t> const& data) {
     for (auto const& [frame, fix] : physicsFrameFixes)
         macro.frameFixes.push_back(fix);
 
+    std::stable_sort(macro.frameFixes.begin(), macro.frameFixes.end(),
+        [](gdr::FrameFix const& a, gdr::FrameFix const& b) { return a.frame < b.frame; });
+
     macro.xdBotMacro = macro.botInfo.name == "xdBot";
     return macro;
 }
