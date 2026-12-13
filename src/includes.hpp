@@ -1,6 +1,7 @@
 #pragma once
 
 #include <Geode/Geode.hpp>
+#include "virtual_address.hpp"
 #include <asp/fs.hpp>
 // #include <Geode/loader/SettingEvent.hpp>
 
