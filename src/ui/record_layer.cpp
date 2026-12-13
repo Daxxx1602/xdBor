@@ -83,19 +83,47 @@ class $modify(PauseLayer) {
             this,
             menu_selector(RecordLayer::openMenu2));
         
-        CCNode* menu = Loader::get()->isModLoaded("geode.node-ids") ? this->getChildByID("right-button-menu") : nullptr;
+        btn->setID("pause-button"_spr);
 
+        // Node IDs is a required dependency, so use the real pause-menu
+        // button container instead of creating a detached fallback menu.
+        CCNode* menu = this->getChildByID("right-button-menu");
         if (!menu) {
-            CCMenu* fallback = CCMenu::create();
-            fallback->setID("button"_spr);
-            addChild(fallback);
-            btn->setPosition({214, 88});
-            fallback->addChild(btn);
+            log::warn("xdBot: right-button-menu was not found; pause button was not added");
             return;
         }
 
         menu->addChild(btn);
-        menu->updateLayout();
+
+        // PauseLayer and other mods finish adding their buttons through the
+        // customSetup hook chain. Reposition once that chain has completed:
+        // keep vanilla (non-namespaced) buttons first, then xdBot, then
+        // namespaced mod buttons. The parent menu still owns layout/position.
+        Loader::get()->queueInMainThread([menu, btn] {
+            if (!menu || !btn || btn->getParent() != menu) return;
+
+            auto children = menu->getChildren();
+            if (!children) return;
+
+            unsigned int insertAt = children->count();
+            for (unsigned int i = 0; i < children->count(); ++i) {
+                auto child = typeinfo_cast<CCNode*>(children->objectAtIndex(i));
+                if (!child || child == btn) continue;
+
+                auto id = child->getID();
+                if (id.find('/') != std::string::npos || id.find('.') != std::string::npos) {
+                    insertAt = i;
+                    break;
+                }
+            }
+
+            btn->retain();
+            children->removeObject(btn, false);
+            children->insertObject(btn, std::min(insertAt, children->count()));
+            btn->release();
+
+            menu->updateLayout();
+        });
     }
 };
 
