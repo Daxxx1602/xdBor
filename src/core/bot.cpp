@@ -98,7 +98,7 @@ void Bot::updatePitch(float value) {
     }
 }
 
-void Bot::recordAction(int frame, int button, bool player2, bool hold) {
+void Bot::recordAction(int frame, int button, bool isPlayer1, bool hold) {
     auto* pl = PlayLayer::get();
     if (!pl)
         return;
