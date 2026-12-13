@@ -346,12 +346,12 @@ class $modify(BGLHook, GJBaseGameLayer) {
             isPlayer1 = true;
 
         if (!bot.ignoreRecordAction && !bot.creatingTrajectory && !m_player1->m_isDead) {
-            Bot::recordAction(frame, button, player2, hold);
+            Bot::recordAction(frame, button, isPlayer1, hold);
 
             if (bot.p2mirror && m_gameState.m_isDualMode)
                 Bot::recordAction(frame,
                                   button,
-                                  !player2,
+                                  !isPlayer1,
                                   bot.mod->getSavedValue<bool>("p2_input_mirror_inverted") ? !hold
                                                                                           : hold);
         }
