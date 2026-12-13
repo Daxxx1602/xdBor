@@ -12,6 +12,12 @@
 		"yves"
 	 ],
 	"description": "Best Free Bot fr",
+	"dependencies": {
+		"geode.node-ids": {
+			"version": ">=1.18.0",
+			"required": true
+		}
+	},
 	"settings": {
 		"button-setting": {
 			"type": "custom:button",
