@@ -7,7 +7,11 @@
 #include "../renderer/renderer.hpp"
 #include "../settings/settings.hpp"
 #include <Geode/Geode.hpp>
+
+#if __has_include(<eclipse.eclipse-menu/include/config.hpp>)
 #include <eclipse.eclipse-menu/include/config.hpp>
+#define XDBOT_HAS_ECLIPSE_CONFIG 1
+#endif
 
 enum state { none, recording, playing };
 
@@ -156,11 +160,13 @@ class Bot {
         for (auto& cb : onTpsEnabledChanged)
             cb(enabled);
 
+#ifdef XDBOT_HAS_ECLIPSE_CONFIG
         if (Loader::get()->getLoadedMod("eclipse.eclipse-menu")) {
             eclipse::config::setInternal("global.tpsbypass.toggle", enabled);
             if (enabled)
                 eclipse::config::setInternal("global.tpsbypass", static_cast<double>(tps));
         }
+#endif
     }
 
     void setTps(float newTps) {
