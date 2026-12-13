@@ -5,6 +5,7 @@
 #include <Geode/binding/GameObject.hpp>
 #include <Geode/binding/DashRingObject.hpp>
 
+#include <map>
 #include <unordered_map>
 
 using namespace geode::prelude;
