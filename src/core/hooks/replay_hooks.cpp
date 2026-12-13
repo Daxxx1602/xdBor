@@ -249,7 +249,7 @@ class $modify(BGLHook, GJBaseGameLayer) {
             auto input = bot.replay.inputs[bot.currentAction];
             if (frame != bot.respawnFrame) {
                 if (input.hasPhysics) {
-                    PlayerObject* player = input.player2 ? m_player1 : m_player2;
+                    PlayerObject* player = input.player2 ? m_player2 : m_player1;
                     if (player) {
                         player->setPosition({input.xPosition, input.yPosition});
                         player->setRotation(input.rotation);
@@ -258,7 +258,6 @@ class $modify(BGLHook, GJBaseGameLayer) {
                     }
                 }
 
-                input.player2 = !input.player2;
                 m_fields->queuedMacroInputs++;
                 queueButton(input.button, input.down, input.player2, 0.0);
             }
@@ -306,7 +305,6 @@ class $modify(BGLHook, GJBaseGameLayer) {
     }
 
     void handleButton(bool hold, int button, bool isPlayer1) {
-        bool player2 = !isPlayer1;
         auto& bot = Bot::get();
 
         if (bot.p2mirror && m_gameState.m_isDualMode && !bot.autoclicker) {
@@ -345,7 +343,7 @@ class $modify(BGLHook, GJBaseGameLayer) {
         GJBaseGameLayer::handleButton(hold, button, isPlayer1);
 
         if (!m_levelSettings->m_twoPlayerMode)
-            player2 = false;
+            isPlayer1 = true;
 
         if (!bot.ignoreRecordAction && !bot.creatingTrajectory && !m_player1->m_isDead) {
             Bot::recordAction(frame, button, player2, hold);
