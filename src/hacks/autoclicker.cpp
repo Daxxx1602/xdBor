@@ -2,7 +2,9 @@
 
 #include <Geode/modify/GJBaseGameLayer.hpp>
 
-class $modify(GJBaseGameLayer) {
+class $modify(XdBotAutoclickerBaseLayer, GJBaseGameLayer) {
+
+    using geode::Modify<XdBotAutoclickerBaseLayer, GJBaseGameLayer>::Modify;
 
     struct Fields {
         int framesHolding[2] = {0, 0}; 
