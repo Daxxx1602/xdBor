@@ -1058,7 +1058,7 @@ void RecordLayer::loadSetting(const RecordSetting& sett, float yPos) {
         spr->setOpacity(215);
 
         CCMenuItemSpriteExtra *btn =
-            CCMenuItemExt::createSpriteExtra(spr, [this](CCMenuItemSpriteExtra* sender) {
+            CCMenuItemExt::createSpriteExtra(spr, [this, sett](CCMenuItemSpriteExtra* sender) {
                 if (sett.callback) {
                     sett.callback(sender);
                 }
