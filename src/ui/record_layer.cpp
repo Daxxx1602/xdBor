@@ -87,12 +87,13 @@ class $modify(PauseLayer) {
 
         // Node IDs places the side menus inside PauseLayer's main-layer,
         // not directly under PauseLayer itself.
+        btn->retain();
         Loader::get()->queueInMainThread([this, btn] {
             auto mainLayer = this->getChildByID("main-layer");
             auto menu = mainLayer ? mainLayer->getChildByID("right-button-menu") : nullptr;
             if (!menu) {
                 log::warn("xdBot: right-button-menu was not found under main-layer");
-                btn->removeFromParentAndCleanup(true);
+                btn->release();
                 return;
             }
 
@@ -120,6 +121,7 @@ class $modify(PauseLayer) {
             menu->getChildren()->insertObject(btn, std::min(insertAt, menu->getChildren()->count()));
             btn->release();
             menu->updateLayout();
+            btn->release();
         });
     }
 };
