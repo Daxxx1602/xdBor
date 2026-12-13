@@ -3,7 +3,9 @@
 
 #include <Geode/modify/PlayLayer.hpp>
 
-class $modify(PlayLayer) {
+class $modify(XdBotGameUIPlayLayer, PlayLayer) {
+
+    using geode::Modify<XdBotGameUIPlayLayer, PlayLayer>::Modify;
 
     struct Fields {
         CCLabelBMFont* frameLabel = nullptr;
