@@ -50,6 +50,39 @@ jobs:
     steps:
       - uses: geode-sdk/build-geode-mod/combine@main
         id: build
+        with:
+          # Zstandard entries are not extracted by some Android Geode loaders.
+          zstd: false
+
+      - name: Verify Android binaries and compression
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import glob
+          import sys
+          import zipfile
+
+          packages = glob.glob("${{ steps.build.outputs.build-output }}/*.geode")
+          if not packages:
+              sys.exit("No .geode package was produced")
+
+          required = {
+              "yves.xdbot.dll",
+              "yves.xdbot.android32.so",
+              "yves.xdbot.android64.so",
+          }
+
+          for package in packages:
+              with zipfile.ZipFile(package) as archive:
+                  entries = {item.filename: item for item in archive.infolist()}
+                  missing = required - entries.keys()
+                  if missing:
+                      sys.exit(f"{package}: missing binaries: {sorted(missing)}")
+                  zstd = [name for name, item in entries.items() if item.compress_type == 93]
+                  if zstd:
+                      sys.exit(f"{package}: unexpected Zstandard-compressed entries: {zstd}")
+              print(f"Verified Android32, Android64, Windows binaries and deflate-compatible package: {package}")
+          PY
 
       - uses: actions/upload-artifact@v4
         with:
