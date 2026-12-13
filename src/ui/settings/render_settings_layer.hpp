@@ -29,19 +29,19 @@ class RenderSettingsLayer : public geode::Popup {
     ~RenderSettingsLayer() override {
         if (argsInput) {
             argsInput->unfocus();
-            argsInput
+
         }
         if (audioArgsInput) {
             audioArgsInput->unfocus();
-            audioArgsInput
+
         }
         if (secondsInput) {
             secondsInput->unfocus();
-            secondsInput
+
         }
         if (videoArgsInput) {
             videoArgsInput->unfocus();
-            videoArgsInput
+
         }
     }
 
