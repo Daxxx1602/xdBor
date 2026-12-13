@@ -84,7 +84,9 @@ class $modify(PlayerObject) {
 
 };
 
-class $modify(PlayLayer) {
+class $modify(XdBotOtherPlayLayer, PlayLayer) {
+
+    using geode::Modify<XdBotOtherPlayLayer, PlayLayer>::Modify;
 
     struct Fields {
         CCObject* slopeFix = nullptr;
