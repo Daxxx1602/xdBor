@@ -1,6 +1,8 @@
 #include "coin_finder.hpp"
 
-class $modify(PlayLayer) {
+class $modify(XdBotCoinFinderPlayLayer, PlayLayer) {
+
+    using geode::Modify<XdBotCoinFinderPlayLayer, PlayLayer>::Modify;
 
     struct Fields {
         std::vector<GameObject*> coins;
