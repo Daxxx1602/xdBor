@@ -107,9 +107,9 @@ bool RenderSettingsLayer::init() {
 
     argsInput = TextInput::create(170.f, "args", "chatFont.fnt");
     argsInput->setPosition(ccp(41.5f, 87.25f));
-    argsInput->setWidth(139.f);
+    argsInput->setContentSize({139.f, argsInput->getContentSize().height});
     argsInput->setString(mod->getSavedValue<std::string>("render_args"));
-    argsInput->setCallback([this, argsInput](std::string const&) { textChanged(argsInput); });
+    argsInput->setCallback([this](std::string const&) { textChanged(argsInput); });
     argsInput->setFilter(" 0123456789abcdefghijklmnopqrstuvwxyz-_:;.\"\\/[](){}+=<>|!*&'%@");
     argsInput->setPlaceholderColor(ccc4(163, 135, 121, 255));
     argsInput->getPlaceholderLabel()->setAnchorPoint({0.5f, 0.5f});
@@ -136,9 +136,9 @@ bool RenderSettingsLayer::init() {
 
     audioArgsInput = TextInput::create(165.f, "audio args", "chatFont.fnt");
     audioArgsInput->setPosition(ccp(41.f, 55.25f));
-    audioArgsInput->setWidth(142.25f);
+    audioArgsInput->setContentSize({142.25f, audioArgsInput->getContentSize().height});
     audioArgsInput->setString(mod->getSavedValue<std::string>("render_audio_args"));
-    audioArgsInput->setCallback([this, audioArgsInput](std::string const&) { textChanged(audioArgsInput); });
+    audioArgsInput->setCallback([this](std::string const&) { textChanged(audioArgsInput); });
     audioArgsInput->setFilter(" 0123456789abcdefghijklmnopqrstuvwxyz-_:;.\"\\/[](){}+=<>|!*&'%@");
     audioArgsInput->setPlaceholderColor(ccc4(163, 135, 121, 255));
     audioArgsInput->getPlaceholderLabel()->setAnchorPoint({0.5f, 0.5f});
@@ -165,13 +165,13 @@ bool RenderSettingsLayer::init() {
 
     videoArgsInput = TextInput::create(165.f, "video args", "chatFont.fnt");
     videoArgsInput->setPosition({41.f, 24.25f});
-    videoArgsInput->setWidth(140.25f);
+    videoArgsInput->setContentSize({140.25f, videoArgsInput->getContentSize().height});
 #ifndef GEODE_IS_IOS
     videoArgsInput->setString(mod->getSavedValue<std::string>("render_video_args"));
 #else
     videoArgsInput->setString(mod->getSavedValue<std::string>("render_video_args"));
 #endif
-    videoArgsInput->setCallback([this, videoArgsInput](std::string const&) { textChanged(videoArgsInput); });
+    videoArgsInput->setCallback([this](std::string const&) { textChanged(videoArgsInput); });
     videoArgsInput->setFilter(" 0123456789abcdefghijklmnopqrstuvwxyz-_:;.\"\\/[](){}+=<>|!*&'%@");
     videoArgsInput->setPlaceholderColor(ccc4(163, 135, 121, 255));
     videoArgsInput->getPlaceholderLabel()->setAnchorPoint({0.5f, 0.5f});
@@ -195,14 +195,14 @@ bool RenderSettingsLayer::init() {
     secondsInput = TextInput::create(47.f, "sec", "chatFont.fnt");
     secondsInput->setPosition(ccp(64.5f, -6.25f));
     secondsInput->setString(mod->getSavedValue<std::string>("render_seconds_after"));
-    secondsInput->setCallback([this, secondsInput](std::string const&) { textChanged(secondsInput); });
+    secondsInput->setCallback([this](std::string const&) { textChanged(secondsInput); });
     secondsInput->setFilter("0123456789.");
     secondsInput->setMaxCharCount(2);
     secondsInput->setPlaceholderColor(ccc4(163, 135, 121, 255));
     secondsInput->getPlaceholderLabel()->setAnchorPoint({0.5f, 0.5f});
     secondsInput->getPlaceholderLabel()->setOpacity(150);
     secondsInput->getContentLabel()->setAnchorPoint({0.5f, 0.5f});
-    secondsInput->setWidth(30.75f);
+    secondsInput->setContentSize({30.75f, secondsInput->getContentSize().height});
     secondsInput->getBGSprite()->setContentHeight(41.25f);
     secondsInput->getBGSprite()->setOpacity(75);
     menu->addChild(secondsInput);
@@ -225,7 +225,7 @@ bool RenderSettingsLayer::init() {
     extensionInput->setPosition(ccp(209, -5));
     extensionInput->setString(
         Mod::get()->getSavedValue<std::string>("render_file_extension").c_str());
-    extensionInput->setCallback([this, extensionInput](std::string const&) { textChanged(extensionInput); });
+    extensionInput->setCallback([this](std::string const&) { textChanged(extensionInput); });
     extensionInput->setFilter("abcdefghijklmnñopqrstuvwxyz0123456789.");
     menu->addChild(extensionInput);
 
@@ -240,7 +240,7 @@ bool RenderSettingsLayer::init() {
     fadeInInput->setScale(0.5f);
     fadeInInput->setPosition(ccp(100, -32));
     fadeInInput->setString(Mod::get()->getSavedValue<std::string>("render_fade_in_time").c_str());
-    fadeInInput->setCallback([this, fadeInInput](std::string const&) { textChanged(fadeInInput); });
+    fadeInInput->setCallback([this](std::string const&) { textChanged(fadeInInput); });
     fadeInInput->setFilter("0123456789.");
     menu->addChild(fadeInInput);
 
@@ -264,7 +264,7 @@ bool RenderSettingsLayer::init() {
     fadeOutInput->setScale(0.5f);
     fadeOutInput->setPosition(ccp(100, -58));
     fadeOutInput->setString(Mod::get()->getSavedValue<std::string>("render_fade_out_time").c_str());
-    fadeOutInput->setCallback([this, fadeOutInput](std::string const&) { textChanged(fadeOutInput); });
+    fadeOutInput->setCallback([this](std::string const&) { textChanged(fadeOutInput); });
     fadeOutInput->setFilter("0123456789.");
     menu->addChild(fadeOutInput);
 
