@@ -305,18 +305,19 @@ class $modify(BGLHook, GJBaseGameLayer) {
         }
     }
 
-    void handleButton(bool hold, int button, bool player2) {
+    void handleButton(bool hold, int button, bool isPlayer1) {
+        bool player2 = !isPlayer1;
         auto& bot = Bot::get();
 
         if (bot.p2mirror && m_gameState.m_isDualMode && !bot.autoclicker) {
             GJBaseGameLayer::handleButton(
                 bot.mod->getSavedValue<bool>("p2_input_mirror_inverted") ? !hold : hold,
                 button,
-                !player2);
+                !isPlayer1);
         }
 
         if (bot.state == state::none)
-            return GJBaseGameLayer::handleButton(hold, button, player2);
+            return GJBaseGameLayer::handleButton(hold, button, isPlayer1);
 
         if (bot.state == state::playing) {
             bool queuedMacroInput = m_fields->queuedMacroInputs > 0;
