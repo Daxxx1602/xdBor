@@ -47,7 +47,7 @@ class MacroCell : public CCNode {
     void selectMacro(bool single);
 };
 
-class LoadMacroLayer : public geode::Popup, TextInputDelegate {
+class LoadMacroLayer : public geode::Popup {
   public:
     geode::Popup *menuLayer = nullptr;
     geode::Popup *mergeLayer = nullptr;
@@ -74,7 +74,7 @@ class LoadMacroLayer : public geode::Popup, TextInputDelegate {
     bool invertSort = false;
     bool isPickingFile = false;
 
-    async::TaskHolder<Result<std::optional<std::filesystem::path>>>
+    async::TaskHolder<Result<std::optional<asp::fs::Path>>>
         m_importTask;
 
     static LoadMacroLayer *create(geode::Popup *layer, geode::Popup *layer2,
@@ -82,7 +82,7 @@ class LoadMacroLayer : public geode::Popup, TextInputDelegate {
 
     bool init(geode::Popup *layer, geode::Popup *layer2, bool autosaves);
 
-    void textChanged(CCTextInputNode *p) override;
+    void textChanged(TextInput* p);
 
     void clearSearch(CCObject *);
 
