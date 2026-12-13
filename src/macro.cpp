@@ -82,6 +82,135 @@ private:
     std::span<uint8_t const> m_data;
 };
 
+class GDR2Writer {
+public:
+    void writeVarint(uint64_t value) {
+        while (value >= 0x80) {
+            m_data.push_back(static_cast<uint8_t>(value) | 0x80);
+            value >>= 7;
+        }
+        m_data.push_back(static_cast<uint8_t>(value));
+    }
+
+    void writeString(std::string const& value) {
+        writeVarint(value.size());
+        m_data.insert(m_data.end(), value.begin(), value.end());
+    }
+
+    template <typename T>
+    void writeBE(T value) {
+        std::array<uint8_t, sizeof(T)> bytes{};
+        std::memcpy(bytes.data(), &value, sizeof(T));
+        if constexpr (std::endian::native == std::endian::little)
+            std::reverse(bytes.begin(), bytes.end());
+        m_data.insert(m_data.end(), bytes.begin(), bytes.end());
+    }
+
+    void writeBool(bool value) { writeVarint(value ? 1 : 0); }
+    void writeBytes(std::vector<uint8_t> const& bytes) {
+        m_data.insert(m_data.end(), bytes.begin(), bytes.end());
+    }
+    void writeBytes(char const* bytes, size_t size) {
+        m_data.insert(m_data.end(), bytes, bytes + size);
+    }
+    std::vector<uint8_t> const& data() const { return m_data; }
+    std::vector<uint8_t> take() { return std::move(m_data); }
+
+private:
+    std::vector<uint8_t> m_data;
+};
+
+std::vector<uint8_t> exportGDR2(Macro const& macro) {
+    GDR2Writer writer;
+    writer.writeBytes("GDR", 3);
+    writer.writeVarint(2);
+    writer.writeString(""); // No per-input extension tag.
+    writer.writeString(macro.author);
+    writer.writeString(macro.description);
+    writer.writeBE(macro.duration);
+
+    int gameVersion = macro.gameVersion >= 1000.f
+        ? static_cast<int>(std::lround(macro.gameVersion))
+        : static_cast<int>(std::lround(macro.gameVersion * 10000.f));
+    writer.writeVarint(static_cast<uint64_t>(std::max(gameVersion, 0)));
+    writer.writeBE(static_cast<double>(macro.framerate));
+    writer.writeVarint(static_cast<uint64_t>(macro.seed));
+    writer.writeVarint(static_cast<uint64_t>(std::max(macro.coins, 0)));
+    writer.writeBool(macro.ldm);
+    writer.writeBool(macro.platformer);
+    writer.writeString(macro.botInfo.name);
+
+    int botVersion = 1;
+    std::string version = macro.botInfo.version;
+    if (!version.empty() && version.front() == 'v')
+        version.erase(version.begin());
+    auto versionParts = splitByChar(version, '.');
+    if (versionParts.size() >= 3) {
+        try {
+            botVersion = std::stoi(versionParts[0]) * 1000 +
+                         std::stoi(versionParts[1]) * 100 +
+                         std::stoi(versionParts[2]);
+        } catch (...) {
+            botVersion = 1;
+        }
+    }
+    writer.writeVarint(static_cast<uint64_t>(std::max(botVersion, 0)));
+    writer.writeVarint(static_cast<uint64_t>(macro.levelInfo.id));
+    writer.writeString(macro.levelInfo.name);
+
+    // xdBot's replay-level extension: frame count followed by exact P1/P2
+    // position, rotation and rotation-validity values for every saved frame.
+    GDR2Writer replayExtension;
+    replayExtension.writeVarint(macro.frameFixes.size());
+    for (auto const& fix : macro.frameFixes) {
+        replayExtension.writeVarint(static_cast<uint64_t>(std::max(fix.frame, 0)));
+        replayExtension.writeBE(fix.p1.pos.x);
+        replayExtension.writeBE(fix.p1.pos.y);
+        replayExtension.writeBE(fix.p1.rotation);
+        replayExtension.writeBool(fix.p1.rotate);
+        replayExtension.writeBE(fix.p2.pos.x);
+        replayExtension.writeBE(fix.p2.pos.y);
+        replayExtension.writeBE(fix.p2.rotation);
+        replayExtension.writeBool(fix.p2.rotate);
+    }
+    writer.writeVarint(replayExtension.data().size());
+    writer.writeBytes(replayExtension.data());
+
+    writer.writeVarint(0); // Death frames are not tracked by this xdBot port.
+
+    std::vector<input const*> player1Inputs;
+    std::vector<input const*> player2Inputs;
+    player1Inputs.reserve(macro.inputs.size());
+    player2Inputs.reserve(macro.inputs.size());
+    for (auto const& event : macro.inputs)
+        (event.player2 ? player2Inputs : player1Inputs).push_back(&event);
+
+    auto byFrame = [](input const* a, input const* b) { return a->frame < b->frame; };
+    std::stable_sort(player1Inputs.begin(), player1Inputs.end(), byFrame);
+    std::stable_sort(player2Inputs.begin(), player2Inputs.end(), byFrame);
+
+    writer.writeVarint(macro.inputs.size());
+    writer.writeVarint(player1Inputs.size());
+
+    auto writeInputs = [&](std::vector<input const*> const& events) {
+        uint64_t previousFrame = 0;
+        for (auto const* event : events) {
+            uint64_t frame = event->frame;
+            uint64_t delta = frame >= previousFrame ? frame - previousFrame : 0;
+            uint64_t packed = macro.platformer
+                ? ((delta << 3) | ((static_cast<uint64_t>(event->button) & 0x3) << 1) |
+                   (event->down ? 1 : 0))
+                : ((delta << 1) | (event->down ? 1 : 0));
+            writer.writeVarint(packed);
+            previousFrame = frame;
+        }
+    };
+    writeInputs(player1Inputs);
+    writeInputs(player2Inputs);
+
+    return writer.take();
+}
+
 } // namespace
 
 bool Macro::isGDR2Data(std::vector<uint8_t> const& data) {
@@ -132,6 +261,7 @@ std::optional<Macro> Macro::importGDR2(std::vector<uint8_t> const& data) {
         return std::nullopt;
 
     macro.botInfo.version = std::to_string(botVersion);
+    macro.platformer = platformer;
 
     uint64_t extensionSize = 0;
     if (!reader.readVarint(extensionSize) || extensionSize > reader.remainingEstimate())
@@ -314,7 +444,7 @@ void Macro::autoSave(GJGameLevel* level, int number) {
     if (!autoSavesPath.exists()) return;
 
     std::string username = GJAccountManager::sharedState() != nullptr ? GJAccountManager::sharedState()->m_username : "";
-    int result = Macro::save(username, fmt::format("AutoSave {} in level {}", number, levelname), path.string());
+    int result = Macro::save(username, fmt::format("AutoSave {} in level {}", number, levelname), path.string(), Macro::getDefaultFormat());
 
     if (result != 0)
         log::debug("Failed to autosave macro. ID: {}. Path: {}", result, path);
@@ -335,10 +465,12 @@ void Macro::tryAutosave(GJGameLevel* level, CheckpointObject* cp) {
 
     std::string levelname = level->m_levelName;
     asp::fs::Path path = autoSavesPath / fmt::format("autosave_{}_{}", levelname, g.currentSession);
-    asp::fs::Path gdrPath(path.string() + ".gdr");
-    if (asp::fs::exists(gdrPath)) {
-        if (auto res = asp::fs::remove(gdrPath); res.isErr())
-            log::warn("Failed to remove previous autosave");
+    for (auto const& extension : {".gdr2", ".gdr", ".gdr.json"}) {
+        asp::fs::Path oldPath(path.string() + extension);
+        if (asp::fs::exists(oldPath)) {
+            if (auto res = asp::fs::remove(oldPath); res.isErr())
+                log::warn("Failed to remove previous autosave");
+        }
     }
 
     autoSave(level, g.currentSession);
@@ -369,6 +501,7 @@ void Macro::updateInfo(PlayLayer* pl) {
     if (g.macro.author == "")
         g.macro.author = "N/A";
 
+    g.macro.platformer = pl->m_levelSettings->m_platformerMode;
     g.macro.botInfo.name = "xdBot";
     g.macro.botInfo.version = xdBotVersion;
     g.macro.xdBotMacro = true;
@@ -399,63 +532,66 @@ void Macro::updateTPS() {
     if (g.layer) static_cast<RecordLayer*>(g.layer)->updateTPS();
 }
 
-int Macro::save(std::string author, std::string desc, std::string path, bool json) {
-    auto& g = Global::get();
+MacroFormat Macro::getDefaultFormat() {
+    std::string value = Mod::get()->getSettingValue<std::string>("default_save_format");
+    if (value == "GDR2") return MacroFormat::GDR2;
+    if (value == "JSON") return MacroFormat::JSON;
+    return MacroFormat::GDR;
+}
 
+int Macro::save(std::string author, std::string desc, std::string path, bool json) {
+    return save(std::move(author), std::move(desc), std::move(path),
+                json ? MacroFormat::JSON : MacroFormat::GDR);
+}
+
+int Macro::save(std::string author, std::string desc, std::string path, MacroFormat format) {
+    auto& g = Global::get();
     if (g.macro.inputs.empty()) return 31;
 
-    std::string extension = json ? ".gdr.json" : ".gdr";
+    std::string extension = format == MacroFormat::GDR2 ? ".gdr2" :
+                            format == MacroFormat::JSON ? ".gdr.json" : ".gdr";
 
     int iterations = 0;
-
     while (asp::fs::exists(asp::fs::Path(path + extension))) {
         iterations++;
-
         if (iterations > 1) {
             int length = 3 + std::to_string(iterations - 1).length();
             path.erase(path.length() - length, length);
         }
-
         path += fmt::format(" ({})", std::to_string(iterations));
     }
-
     path += extension;
 
     log::debug("Saving macro to path: {}", path);
-
-    g.macro.author = author;
-    g.macro.description = desc;
+    g.macro.author = std::move(author);
+    g.macro.description = std::move(desc);
     g.macro.duration = g.macro.inputs.back().frame / g.macro.framerate;
 
     auto nativePath = asp::fs::Path(path).nativeResult();
-
     if (nativePath.isErr())
         return 30;
 
-    std::ofstream f(nativePath.unwrap(), std::ios::binary);
-
-    if (!f)
-        f.open(path, std::ios::binary);
-
-    if (!f)
+    std::ofstream file(nativePath.unwrap(), std::ios::binary);
+    if (!file)
+        file.open(path, std::ios::binary);
+    if (!file)
         return 20;
 
-    std::vector<gdr::FrameFix> frameFixes = g.macro.frameFixes;
+    std::vector<uint8_t> data = format == MacroFormat::GDR2
+        ? exportGDR2(g.macro)
+        : g.macro.exportData(format == MacroFormat::JSON);
 
-    auto data = g.macro.exportData(json);
-
-    f.write(reinterpret_cast<const char*>(data.data()), data.size());
-
-    if (!f) {
-        f.close();
-        return 21;
+    if (data.empty()) {
+        file.close();
+        return 23;
     }
 
-    if (!f)
-        return 22;
-
-    f.close();
-
+    file.write(reinterpret_cast<const char*>(data.data()), static_cast<std::streamsize>(data.size()));
+    if (!file) {
+        file.close();
+        return 21;
+    }
+    file.close();
     return 0;
 }
 
