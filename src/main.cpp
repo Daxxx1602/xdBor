@@ -34,7 +34,9 @@ $execute {
 
 };
 
-class $modify(PlayLayer) {
+class $modify(XdBotPlayLayer, PlayLayer) {
+
+  using geode::Modify<XdBotPlayLayer, PlayLayer>::Modify;
 
   struct Fields {
     int delayedLevelRestart = -1;
@@ -191,6 +193,8 @@ class $modify(PlayLayer) {
 };
 
 class $modify(BGLHook, GJBaseGameLayer) {
+
+  using geode::Modify<BGLHook, GJBaseGameLayer>::Modify;
 
   struct Fields {
     bool macroInput = false;
