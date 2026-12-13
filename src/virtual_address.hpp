@@ -10,6 +10,7 @@
 
 #include <Geode/binding/GJBaseGameLayer.hpp>
 #include <Geode/binding/PlayLayer.hpp>
+#include <Geode/utils/addresser.hpp>
 
 #include <cstddef>
 #include <dlfcn.h>
