@@ -250,9 +250,9 @@ struct SupplementalPlayerState {
     #ifndef GEODE_IS_ANDROID
     std::unordered_map<int, GJPointDouble> m_rotateObjectsRelated;
     std::unordered_map<int, GameObject*> m_potentialSlopeMap;
-    std::unordered_set<int> m_ringRelatedSet;
+    std::unordered_set<int> m_usedRings;
     std::unordered_set<int> m_touchedRings;
-    std::map<int, bool> m_jumpPadRelated;
+    std::map<int, bool> m_touchedForceIds;
     std::vector<float> m_playerFollowFloats;
     std::vector<CCObject*> m_touchingRings;
     std::string m_currentRobotAnimation;
@@ -502,9 +502,9 @@ struct SupplementalPlayerState {
         #ifndef GEODE_IS_ANDROID
         m_rotateObjectsRelated          = p->m_rotateObjectsRelated;
         m_potentialSlopeMap             = p->m_potentialSlopeMap;
-        m_ringRelatedSet                = p->m_ringRelatedSet;
+        m_usedRings                = p->m_usedRings;
         m_touchedRings                  = p->m_touchedRings;
-        m_jumpPadRelated                = p->m_jumpPadRelated;
+        m_touchedForceIds                = p->m_touchedForceIds;
         m_playerFollowFloats            = p->m_playerFollowFloats;
         m_currentRobotAnimation         = p->m_currentRobotAnimation;
         m_touchingRings.clear();
@@ -757,9 +757,9 @@ struct SupplementalPlayerState {
         #ifndef GEODE_IS_ANDROID
         p->m_rotateObjectsRelated           = m_rotateObjectsRelated;
         p->m_potentialSlopeMap              = m_potentialSlopeMap;
-        p->m_ringRelatedSet                 = m_ringRelatedSet;
+        p->m_usedRings                 = m_usedRings;
         p->m_touchedRings                   = m_touchedRings;
-        p->m_jumpPadRelated                 = m_jumpPadRelated;
+        p->m_touchedForceIds                 = m_touchedForceIds;
         p->m_playerFollowFloats             = m_playerFollowFloats;
         p->m_currentRobotAnimation          = m_currentRobotAnimation;
         p->m_touchingRings->removeAllObjects();
