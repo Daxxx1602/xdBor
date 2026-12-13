@@ -15,7 +15,7 @@
 			"required": false
 		},
 		"geode.node-ids": {
-			"version": ">=1.18.0",
+			"version": ">=1.23.5",
 			"required": true
 		}
 	},
