@@ -475,5 +475,5 @@ $execute{
 
   g.macro.author = "N/A";
   g.macro.description = "N/A";
-  g.macro.gameVersion = 2.206;
+  g.macro.gameVersion = GEODE_GD_VERSION;
 };
