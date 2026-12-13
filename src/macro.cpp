@@ -577,7 +577,10 @@ int Macro::save(std::string author, std::string desc, std::string path, MacroFor
     log::debug("Saving macro to path: {}", path);
     g.macro.author = std::move(author);
     g.macro.description = std::move(desc);
-    g.macro.duration = g.macro.inputs.back().frame / g.macro.framerate;
+    uint32_t finalFrame = g.macro.inputs.back().frame;
+    if (format == MacroFormat::GDR2 && finalFrame > 0)
+        --finalFrame;
+    g.macro.duration = finalFrame / g.macro.framerate;
 
     auto nativePath = asp::fs::Path(path).nativeResult();
     if (nativePath.isErr())
