@@ -1,4 +1,6 @@
 #include "load_macro_layer.hpp"
+
+#include <asp/fs/std.hpp>
 #include "../../core/macro_conversion.hpp"
 #include "../settings/autosave_settings_layer.hpp"
 #include "macro_editor.hpp"
