@@ -636,7 +636,7 @@ bool RecordLayer::init() {
     m_bgSprite->setPosition(m_bgSprite->getPosition() + offset);
 
     m_closeBtn->setPosition(m_closeBtn->getPosition() + ccp(-6.75, 6.75));
-    m_closeBtn->getNormalImage()->setScale(0.575f);
+    m_closeBtn->getDisplayNode()->setScale(0.575f);
 
     menu = CCMenu::create();
     m_mainLayer->addChild(menu);
@@ -835,13 +835,13 @@ bool RecordLayer::init() {
     widthInput->setPosition(ccp(-157, -31));
     widthInput->setFilter("0123456789");
     widthInput->setString(mod->getSavedValue<std::string>("render_width2"));
-    widthInput->setCallback([this, widthInput](std::string const&) { textChanged(widthInput); });
+    widthInput->setCallback([this](std::string const&) { textChanged(widthInput); });
     widthInput->setID("render-input");
     widthInput->setPlaceholderScale(0.7f);
     widthInput->getPlaceholderLabel()->setAnchorPoint({0.5f, 0.5f});
     widthInput->getPlaceholderLabel()->setOpacity(150);
     widthInput->getContentLabel()->setAnchorPoint({0.5f, 0.5f});
-    widthInput->setWidth(60.75f);
+    widthInput->setContentSize({60.75f, widthInput->getContentSize().height});
     widthInput->getBGSprite()->setContentHeight(41.25f);
     widthInput->getBGSprite()->setOpacity(75);
     menu->addChild(widthInput);
@@ -850,13 +850,13 @@ bool RecordLayer::init() {
     heightInput->setPosition(ccp(-72.5, -31));
     heightInput->setFilter("0123456789");
     heightInput->setString(mod->getSavedValue<std::string>("render_height"));
-    heightInput->setCallback([this, heightInput](std::string const&) { textChanged(heightInput); });
+    heightInput->setCallback([this](std::string const&) { textChanged(heightInput); });
     heightInput->setID("render-input");
     heightInput->setPlaceholderScale(0.7f);
     heightInput->getPlaceholderLabel()->setAnchorPoint({0.5f, 0.5f});
     heightInput->getPlaceholderLabel()->setOpacity(150);
     heightInput->getContentLabel()->setAnchorPoint({0.5f, 0.5f});
-    heightInput->setWidth(60.75f);
+    heightInput->setContentSize({60.75f, heightInput->getContentSize().height});
     heightInput->getBGSprite()->setContentHeight(41.25f);
     heightInput->getBGSprite()->setOpacity(75);
     menu->addChild(heightInput);
@@ -865,12 +865,12 @@ bool RecordLayer::init() {
     bitrateInput->setPosition(ccp(-185.5, -59));
     bitrateInput->setFilter("0123456789");
     bitrateInput->setString(mod->getSavedValue<std::string>("render_bitrate"));
-    bitrateInput->setCallback([this, bitrateInput](std::string const&) { textChanged(bitrateInput); });
+    bitrateInput->setCallback([this](std::string const&) { textChanged(bitrateInput); });
     bitrateInput->setPlaceholderScale(0.7f);
     bitrateInput->getPlaceholderLabel()->setAnchorPoint({0.5f, 0.5f});
     bitrateInput->getPlaceholderLabel()->setOpacity(150);
     bitrateInput->getContentLabel()->setAnchorPoint({0.5f, 0.5f});
-    bitrateInput->setWidth(30.75f);
+    bitrateInput->setContentSize({30.75f, bitrateInput->getContentSize().height});
     bitrateInput->getBGSprite()->setContentHeight(41.25f);
     bitrateInput->getBGSprite()->setOpacity(75);
     menu->addChild(bitrateInput);
@@ -903,13 +903,13 @@ bool RecordLayer::init() {
     codecInput = TextInput::create(79.f, "Codec", "chatFont.fnt");
     codecInput->setPosition(ccp(-60.5, -59));
     codecInput->setString(mod->getSavedValue<std::string>("render_codec"));
-    codecInput->setCallback([this, codecInput](std::string const&) { textChanged(codecInput); });
+    codecInput->setCallback([this](std::string const&) { textChanged(codecInput); });
     codecInput->setFilter("0123456789abcdefghijklmnopqrstuvwxyz-_.\"\\/");
     codecInput->getPlaceholderLabel()->setMaxWidth(74.f);
     codecInput->getPlaceholderLabel()->setAnchorPoint({0.5f, 0.5f});
     codecInput->getPlaceholderLabel()->setOpacity(150);
     codecInput->getContentLabel()->setAnchorPoint({0.5f, 0.5f});
-    codecInput->setWidth(62.625f);
+    codecInput->setContentSize({62.625f, codecInput->getContentSize().height});
     codecInput->getBGSprite()->setContentHeight(41.25f);
     codecInput->getBGSprite()->setOpacity(75);
     menu->addChild(codecInput);
@@ -918,13 +918,13 @@ bool RecordLayer::init() {
     fpsInput->setPosition(ccp(-133, -59));
     fpsInput->setFilter("0123456789");
     fpsInput->setString(mod->getSavedValue<std::string>("render_fps"));
-    fpsInput->setCallback([this, fpsInput](std::string const&) { textChanged(fpsInput); });
+    fpsInput->setCallback([this](std::string const&) { textChanged(fpsInput); });
     fpsInput->getPlaceholderLabel()->setScale(0.6);
     fpsInput->setPlaceholderScale(0.7f);
     fpsInput->getPlaceholderLabel()->setAnchorPoint({0.5f, 0.5f});
     fpsInput->getPlaceholderLabel()->setOpacity(150);
     fpsInput->getContentLabel()->setAnchorPoint({0.5f, 0.5f});
-    fpsInput->setWidth(30.75f);
+    fpsInput->setContentSize({30.75f, fpsInput->getContentSize().height});
     fpsInput->getBGSprite()->setContentHeight(41.25f);
     fpsInput->getBGSprite()->setOpacity(75);
     menu->addChild(fpsInput);
@@ -1058,7 +1058,7 @@ void RecordLayer::loadSetting(const RecordSetting& sett, float yPos) {
         spr->setOpacity(215);
 
         CCMenuItemSpriteExtra *btn =
-            CCMenuItemExt::createSpriteExtra(spr, [this, sett](CCMenuItemSpriteExtra* sender) {
+            CCMenuItemExt::createSpriteExtra(spr, [this](CCMenuItemSpriteExtra* sender) {
                 if (sett.callback) {
                     sett.callback(sender);
                 }
@@ -1095,14 +1095,14 @@ void RecordLayer::loadSetting(const RecordSetting& sett, float yPos) {
         speedhackInput->setPosition(ccp(127.5, yPos));
         speedhackInput->setFilter("0123456789.");
         speedhackInput->setString(mod->getSavedValue<std::string>("macro_speedhack"));
-        speedhackInput->setCallback([this, speedhackInput](std::string const&) { textChanged(speedhackInput); });
+        speedhackInput->setCallback([this](std::string const&) { textChanged(speedhackInput); });
         speedhackInput->setMaxCharCount(6);
         speedhackInput->getPlaceholderLabel()->setAnchorPoint({0.5f, 0.5f});
         speedhackInput->getContentLabel()->setAnchorPoint({0.5f, 0.5f});
         speedhackInput->getPlaceholderLabel()->setScale(0.6);
         speedhackInput->getPlaceholderLabel()->setOpacity(150);
         speedhackInput->setPlaceholderScale(0.7f);
-        speedhackInput->setWidth(35.5f);
+        speedhackInput->setContentSize({35.5f, speedhackInput->getContentSize().height});
         speedhackInput->getBGSprite()->setContentHeight(39.f);
         speedhackInput->getBGSprite()->setOpacity(75);
 
@@ -1115,14 +1115,14 @@ void RecordLayer::loadSetting(const RecordSetting& sett, float yPos) {
         tpsInput->setPosition(ccp(133.5, yPos));
         tpsInput->setFilter("0123456789.");
         tpsInput->setString(fmt::format("{:.0f}", Mod::get()->getSavedValue<double>("macro_tps")));
-        tpsInput->setCallback([this, tpsInput](std::string const&) { textChanged(tpsInput); });
+        tpsInput->setCallback([this](std::string const&) { textChanged(tpsInput); });
         tpsInput->setMaxCharCount(9);
         tpsInput->getPlaceholderLabel()->setAnchorPoint({0.5f, 0.5f});
         tpsInput->getContentLabel()->setAnchorPoint({0.5f, 0.5f});
         tpsInput->getPlaceholderLabel()->setScale(0.6);
         tpsInput->getPlaceholderLabel()->setOpacity(150);
         tpsInput->setPlaceholderScale(0.7f);
-        tpsInput->setWidth(35.5f);
+        tpsInput->setContentSize({35.5f, tpsInput->getContentSize().height});
         tpsBg = tpsInput->getBGSprite();
         tpsBg->setContentHeight(39.f);
         tpsBg->setOpacity(75);
@@ -1136,14 +1136,14 @@ void RecordLayer::loadSetting(const RecordSetting& sett, float yPos) {
         seedInput->setPosition(ccp(109.5, yPos));
         seedInput->setFilter("0123456789");
         seedInput->setString(mod->getSavedValue<std::string>("macro_seed"));
-        seedInput->setCallback([this, seedInput](std::string const&) { textChanged(seedInput); });
+        seedInput->setCallback([this](std::string const&) { textChanged(seedInput); });
         seedInput->setMaxCharCount(20);
         seedInput->getPlaceholderLabel()->setAnchorPoint({0.5f, 0.5f});
         seedInput->getContentLabel()->setAnchorPoint({0.5f, 0.5f});
         seedInput->getPlaceholderLabel()->setScale(0.6);
         seedInput->getPlaceholderLabel()->setOpacity(150);
         seedInput->setPlaceholderScale(0.7f);
-        seedInput->setWidth(91.625f);
+        seedInput->setContentSize({91.625f, seedInput->getContentSize().height});
         seedInput->getBGSprite()->setContentHeight(39.f);
         seedInput->getBGSprite()->setOpacity(75);
 
@@ -1158,14 +1158,14 @@ void RecordLayer::loadSetting(const RecordSetting& sett, float yPos) {
         respawnInput->setString(
             fmt::format("{:.2}", mod->getSavedValue<double>("respawn_time"))
         );
-        respawnInput->setCallback([this, respawnInput](std::string const&) { textChanged(respawnInput); });
+        respawnInput->setCallback([this](std::string const&) { textChanged(respawnInput); });
         respawnInput->setMaxCharCount(4);
         respawnInput->getPlaceholderLabel()->setAnchorPoint({0.5f, 0.5f});
         respawnInput->getContentLabel()->setAnchorPoint({0.5f, 0.5f});
         respawnInput->getPlaceholderLabel()->setScale(0.6);
         respawnInput->getPlaceholderLabel()->setOpacity(150);
         respawnInput->setPlaceholderScale(0.7f);
-        respawnInput->setWidth(35.5f);
+        respawnInput->setContentSize({35.5f, respawnInput->getContentSize().height});
         respawnInput->getBGSprite()->setContentHeight(39.f);
         respawnInput->getBGSprite()->setOpacity(75);
 
