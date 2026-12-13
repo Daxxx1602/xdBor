@@ -764,7 +764,7 @@ static bool writePCMWav(const std::filesystem::path& outPath,
     data.append(reinterpret_cast<const char*>(pcm16.data()),   dataSize);
 
     auto span = std::span(reinterpret_cast<const unsigned char*>(data.data()), data.size());
-    return geode::utils::file::writeBinary(outPath, span).isOk();
+    return geode::utils::file::writeBinary(asp::fs::Path::fromStdPath(outPath), span).isOk();
 }
 
 void Renderer::showEndScreenIfNeeded() {
