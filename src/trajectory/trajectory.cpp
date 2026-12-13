@@ -1,5 +1,7 @@
 #include "trajectory.hpp"
 
+#include <chrono>
+
 #include <unordered_map>
 #include <vector>
 
@@ -1748,7 +1750,7 @@ void ShowTrajectory::updateTrajectory(PlayLayer* pl) {
     if (!pl || !pl->m_player1)
         return;
 
-    geode::utils::Timer totalTimer;
+    auto totalTimer = std::chrono::steady_clock::now();
     auto& bot = Bot::get();
     if (!bot.showTrajectory) {
         clearTrajectory();
@@ -1794,7 +1796,7 @@ void ShowTrajectory::updateTrajectory(PlayLayer* pl) {
     hideFakePlayer(t.m_fakePlayer1);
     hideFakePlayer(t.m_fakePlayer2);
 
-    auto totalMs = totalTimer.elapsed<>();
+    double totalMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - totalTimer).count();
     g_lastTrajectoryRefreshMs = totalMs;
     if (shouldLogSlowTrajectory(totalMs)) {
         log::info(
@@ -2117,9 +2119,9 @@ void ShowTrajectory::uninit() {
 }
 
 class $modify(TrajectoryPlayLayer, PlayLayer) {
-    bool init(GJGameLevel* level, bool useReplay, bool dontCreateObjects) {
+    bool init(GJGameLevel* level, bool dontCreateObjects) {
         ShowTrajectory::uninit();
-        if (!PlayLayer::init(level, useReplay, dontCreateObjects))
+        if (!PlayLayer::init(level, dontCreateObjects))
             return false;
 
         ShowTrajectory::initForLayer(this);
