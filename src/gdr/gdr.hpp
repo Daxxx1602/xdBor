@@ -58,11 +58,33 @@ struct FrameFix {
 
 } // namespace gdr_legacy
 
-struct ReplayInput : gdr::Input<> {
+struct ReplayInput : gdr::Input<"Phys"> {
     ReplayInput() = default;
 
     ReplayInput(uint64_t frame, uint8_t button, bool player2, bool down)
         : Input(frame, button, player2, down) {}
+
+    float xPosition = 0.f;
+    float yPosition = 0.f;
+    float rotation = 0.f;
+    double xVelocity = 0.0;
+    double yVelocity = 0.0;
+    bool hasPhysics = false;
+
+    void parseExtension(binary_reader& reader) override {
+        if (reader.size() < sizeof(float) * 3 + sizeof(double) * 2)
+            return;
+
+        reader >> xPosition >> yPosition >> rotation >> xVelocity >> yVelocity;
+        hasPhysics = true;
+    }
+
+    void saveExtension(binary_writer& writer) const override {
+        if (!hasPhysics)
+            return;
+
+        writer << xPosition << yPosition << rotation << xVelocity << yVelocity;
+    }
 
     bool operator==(const ReplayInput& other) const {
         return frame == other.frame && player2 == other.player2 && button == other.button &&
