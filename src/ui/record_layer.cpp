@@ -114,11 +114,11 @@ class $modify(PauseLayer) {
                 }
             }
 
+            menu->addChild(btn);
             btn->retain();
-            btn->removeFromParentAndCleanup(false);
+            menu->getChildren()->removeObject(btn, false);
             menu->getChildren()->insertObject(btn, std::min(insertAt, menu->getChildren()->count()));
             btn->release();
-            menu->addChild(btn);
             menu->updateLayout();
         });
     }
