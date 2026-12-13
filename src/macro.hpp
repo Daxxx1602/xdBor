@@ -15,6 +15,8 @@ const std::vector<float> safeValues = {
     1.0f / 5, 1.0f / 4, 1.0f / 3, 1.0f / 2
 };
 
+enum class MacroFormat { GDR2, GDR, JSON };
+
 enum state {
     none,
     recording,
@@ -44,12 +46,15 @@ public:
     bool canChangeFPS = true;
     uintptr_t seed = 0;
     bool xdBotMacro = true;
+    bool platformer = false;
 
     static void recordAction(int frame, int button, bool player2, bool hold);
 
     static void recordFrameFix(int frame, PlayerObject* p1, PlayerObject* p2);
 
     static int save(std::string author, std::string desc, std::string path, bool json = false);
+    static int save(std::string author, std::string desc, std::string path, MacroFormat format);
+    static MacroFormat getDefaultFormat();
 
     static void autoSave(GJGameLevel* level, int number);
 
