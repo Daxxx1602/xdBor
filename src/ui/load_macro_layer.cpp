@@ -141,7 +141,7 @@ void LoadMacroLayer::onImportMacro(CCObject*) {
 	file::FilePickOptions::Filter textFilter;
 	file::FilePickOptions fileOptions;
 	textFilter.description = "Macro Files";
-	textFilter.files = { "*.gdr", "*.xd", "*.json" };
+	textFilter.files = { "*.gdr", "*.gdr2", "*.xd", "*.json" };
 	fileOptions.filters.push_back(textFilter);
 
 	m_pickTask.spawn(
@@ -169,7 +169,15 @@ void LoadMacroLayer::onImportMacro(CCObject*) {
 
 						std::vector<std::uint8_t> macroData = readRes.unwrap();
 
-						tempMacro = Macro::importData(macroData);
+						if (Macro::isGDR2Data(macroData)) {
+							auto imported = Macro::importGDR2(macroData);
+							if (!imported.has_value())
+								return FLAlertLayer::create("Error", "There was an error importing this GDR2 macro. ID: 48", "Ok")->show();
+							tempMacro = std::move(imported.value());
+						}
+						else {
+							tempMacro = Macro::importData(macroData);
+						}
 
 					}
 
@@ -421,7 +429,7 @@ void LoadMacroLayer::addList(bool refresh, float prevScroll) {
 
 	for (int i = invertSort ? macros.size() - 1 : 0; invertSort ? i >= 0 : i < macros.size(); invertSort ? --i : ++i) {
 
-		if (macros[i].extension() != "gdr" && macros[i].extension() != "xd" && macros[i].extension() != "json") continue;
+		if (macros[i].extension() != "gdr" && macros[i].extension() != "gdr2" && macros[i].extension() != "xd" && macros[i].extension() != "json") continue;
 
 		std::string filename = macros[i].filename().value_or(asp::fs::PathView{}).string();
 		std::string name = filename.substr(0, filename.find_last_of('.'));
