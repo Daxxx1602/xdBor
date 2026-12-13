@@ -1,5 +1,8 @@
 #include "trajectory.hpp"
 
+#include <unordered_map>
+#include <vector>
+
 #include <Geode/modify/EffectGameObject.hpp>
 #include <Geode/modify/GJBaseGameLayer.hpp>
 #include <Geode/modify/GameObject.hpp>
@@ -179,12 +182,12 @@ struct LayerStateGuard {
     PlayLayer* pl = nullptr;
     GJGameState gameState;
     EffectManagerState effectState;
-    gd::vector<SavedObjectStateRef> dynamicObjects;
-    gd::vector<SavedActiveObjectState> activeObjects;
-    gd::vector<SavedSpecialObjectState> specialObjects;
-    gd::unordered_map<int, int> persistentItemMap;
+    std::vector<SavedObjectStateRef> dynamicObjects;
+    std::vector<SavedActiveObjectState> activeObjects;
+    std::vector<SavedSpecialObjectState> specialObjects;
+    std::unordered_map<int, int> persistentItemMap;
     std::array<float, 2000> varianceValues = {};
-    gd::vector<GameObject*> calcNonEffectObjects;
+    std::vector<GameObject*> calcNonEffectObjects;
     int calcNonEffectObjectsSize = 0;
     uint64_t randomSeed = 0;
     bool hasEffectState = false;
@@ -1326,7 +1329,7 @@ bool handleEffectCollisionForTrajectory(
     return false;
 }
 
-void queueCollisionObject(gd::vector<GameObject*>& objects, int& count, int& capacity, GameObject* object) {
+void queueCollisionObject(std::vector<GameObject*>& objects, int& count, int& capacity, GameObject* object) {
     if (count < capacity)
         objects.at(count) = object;
     else {
@@ -1339,7 +1342,7 @@ void queueCollisionObject(gd::vector<GameObject*>& objects, int& count, int& cap
 void collisionCheckObjectsForTrajectory(
     GJBaseGameLayer* layer,
     PlayerObject* player,
-    gd::vector<GameObject*>* objects,
+    std::vector<GameObject*>* objects,
     int objectCount,
     float dt
 ) {
@@ -2172,7 +2175,7 @@ class $modify(TrajectoryPauseLayer, PauseLayer) {
 };
 
 class $modify(TrajectoryBaseGameLayer, GJBaseGameLayer) {
-    void collisionCheckObjects(PlayerObject* player, gd::vector<GameObject*>* objects, int objectCount, float dt) {
+    void collisionCheckObjects(PlayerObject* player, std::vector<GameObject*>* objects, int objectCount, float dt) {
         if (ShowTrajectory::isFakePlayer(player)) {
             collisionCheckObjectsForTrajectory(this, player, objects, objectCount, dt);
             return;
@@ -2364,7 +2367,7 @@ class $modify(TrajectoryGameObject, GameObject) {
 };
 
 class $modify(TrajectoryEffectGameObject, EffectGameObject) {
-    void triggerObject(GJBaseGameLayer* layer, int id, gd::vector<int> const* groups) {
+    void triggerObject(GJBaseGameLayer* layer, int id, std::vector<int> const* groups) {
         if (trajectory().creatingTrajectory) {
             ShowTrajectory::snapshotObject(this);
             return;
