@@ -239,7 +239,9 @@ cocos2d::CCDrawNode* ShowTrajectory::trajectoryNode() {
     return instance;
 }
 
-class $modify(PlayLayer) {
+class $modify(XdBotTrajectoryPlayLayer, PlayLayer) {
+
+    using geode::Modify<XdBotTrajectoryPlayLayer, PlayLayer>::Modify;
 
     void postUpdate(float dt) {
         PlayLayer::postUpdate(dt);
@@ -318,7 +320,9 @@ class $modify(PauseLayer) {
     }
 };
 
-class $modify(GJBaseGameLayer) {
+class $modify(XdBotTrajectoryBaseLayer, GJBaseGameLayer) {
+
+    using geode::Modify<XdBotTrajectoryBaseLayer, GJBaseGameLayer>::Modify;
 
     void collisionCheckObjects(PlayerObject * p0, std::vector<GameObject*>*objects, int p2, float p3) {
         if (t.creatingTrajectory) {
