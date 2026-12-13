@@ -505,8 +505,10 @@ bool ClickSettingsLayer::init(std::string button, geode::Popup *layer) {
 
             settings.disabled = false;
 
-            std::filesystem::path path = Mod::get()->getResourcesDir() /
-                                         fmt::format("default_{}.mp3", button);
+            auto resourcePath = Mod::get()->getResourcesDir().toStdPath();
+            if (resourcePath.isErr()) return;
+            std::filesystem::path path =
+                resourcePath.unwrap() / fmt::format("default_{}.mp3", button);
 
             filenameLabel->setString(
                 path.filename().string().c_str());
