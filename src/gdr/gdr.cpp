@@ -1,5 +1,7 @@
 #include "gdr.hpp"
 
+#include <asp/fs/std.hpp>
+
 #include <string_view>
 
 #include <Geode/Geode.hpp>
@@ -580,7 +582,7 @@ BotReplay importXD(std::filesystem::path path) {
     replay.description = "N/A";
     replay.gameVersion = static_cast<int>(std::round(static_cast<double>(GEODE_GD_VERSION) * 1000.0));
 
-    auto readResult = geode::utils::file::readString(path);
+    auto readResult = geode::utils::file::readString(asp::fs::Path::fromStdPath(path));
     if (readResult.isErr()) {
         replay.description = "fail";
         return replay;
