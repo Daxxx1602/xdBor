@@ -27,6 +27,13 @@
 				"Frame Fixes"
 			]
 		},
+		"default_save_format": {
+			"type": "string",
+			"name": "Default Macro Format",
+			"description": "Default format selected when saving a macro.",
+			"default": "GDR2",
+			"one-of": ["GDR2", "GDR", "JSON"]
+		},
 		"frame_offset": {
 			"name": "Frame Offset",
 			"description": "Adds a frame offset when recording or playing macros",
