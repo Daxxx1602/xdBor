@@ -50,7 +50,9 @@ class $modify(CCDirector) {
 
 #endif
 
-class $modify(PlayLayer) {
+class $modify(XdBotFrameStepperPlayLayer, PlayLayer) {
+
+    using geode::Modify<XdBotFrameStepperPlayLayer, PlayLayer>::Modify;
 
     void setupHasCompleted() {
         PlayLayer::setupHasCompleted();
@@ -61,7 +63,9 @@ class $modify(PlayLayer) {
 
 };
 
-class $modify(GJBaseGameLayer) {
+class $modify(XdBotFrameStepperBaseLayer, GJBaseGameLayer) {
+
+    using geode::Modify<XdBotFrameStepperBaseLayer, GJBaseGameLayer>::Modify;
 
     void update(float dt) {
         if (!PlayLayer::get()) return GJBaseGameLayer::update(dt);
