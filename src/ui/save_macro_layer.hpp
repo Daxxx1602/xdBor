@@ -7,11 +7,36 @@ class SaveMacroLayer : public geode::Popup {
     TextInput* descInput = nullptr;
     TextInput* nameInput = nullptr;
 
-    CCMenuItemToggler* jsonToggle = nullptr;
+    CCMenuItemSpriteExtra* leftArrow = nullptr;
+    CCMenuItemSpriteExtra* rightArrow = nullptr;
+    CCLabelBMFont* formatLabel = nullptr;
+    MacroFormat selectedFormat = MacroFormat::GDR2;
+    MacroFormat defaultFormat = MacroFormat::GDR2;
+
+    void updateFormatLabel() {
+        const char* prefix = selectedFormat == defaultFormat ? "Default" : "Format";
+        const char* format = selectedFormat == MacroFormat::GDR2 ? "GDR2" :
+                             selectedFormat == MacroFormat::GDR ? "GDR" : "JSON";
+        formatLabel->setString(fmt::format("{}: {}", prefix, format).c_str());
+    }
+
+    void onPreviousFormat(CCObject*) {
+        int value = static_cast<int>(selectedFormat);
+        selectedFormat = static_cast<MacroFormat>((value + 2) % 3);
+        updateFormatLabel();
+    }
+
+    void onNextFormat(CCObject*) {
+        int value = static_cast<int>(selectedFormat);
+        selectedFormat = static_cast<MacroFormat>((value + 1) % 3);
+        updateFormatLabel();
+    }
 
 private:
 
     bool setup() {
+        defaultFormat = Macro::getDefaultFormat();
+        selectedFormat = defaultFormat;
         Utils::setBackgroundColor(m_bgSprite);
 
         setTitle("Save Macro");
@@ -53,24 +78,35 @@ private:
         btn->setPositionY(-56);
         menu->addChild(btn);
 
-        CCSprite* spriteOn = CCSprite::createWithSpriteFrameName("GJ_checkOn_001.png");
-        CCSprite* spriteOff = CCSprite::createWithSpriteFrameName("GJ_checkOff_001.png");
-        jsonToggle = CCMenuItemToggler::create(spriteOff, spriteOn, this, nullptr);
-        jsonToggle->setPosition({ -124, -78 });
-        jsonToggle->setScale(0.575);
-        menu->addChild(jsonToggle);
+        CCSprite* leftSprite = CCSprite::createWithSpriteFrameName("navArrowBtn_001.png");
+        leftSprite->setFlipX(true);
+        leftSprite->setScale(0.4f);
+        leftArrow = CCMenuItemSpriteExtra::create(
+            leftSprite, this, menu_selector(SaveMacroLayer::onPreviousFormat));
+        leftArrow->setPosition({ -112, -83 });
+        menu->addChild(leftArrow);
 
-        lbl = CCLabelBMFont::create("JSON", "bigFont.fnt");
-        lbl->setPosition({ -97, -77.5 });
-        lbl->setScale(0.375);
-        menu->addChild(lbl);
+        formatLabel = CCLabelBMFont::create("", "chatFont.fnt");
+        formatLabel->setPosition({ 0, -87 });
+        formatLabel->setScale(0.55f);
+        formatLabel->setOpacity(180);
+        menu->addChild(formatLabel);
+
+        CCSprite* rightSprite = CCSprite::createWithSpriteFrameName("navArrowBtn_001.png");
+        rightSprite->setScale(0.4f);
+        rightArrow = CCMenuItemSpriteExtra::create(
+            rightSprite, this, menu_selector(SaveMacroLayer::onNextFormat));
+        rightArrow->setPosition({ 112, -83 });
+        menu->addChild(rightArrow);
+
+        updateFormatLabel();
 
         return true;
     }
 
 public:
 
-    STATIC_CREATE(SaveMacroLayer, 285, 194)
+    STATIC_CREATE(SaveMacroLayer, 285, 210)
     
     static void open() {
         if (Global::get().macro.inputs.empty())
@@ -97,7 +133,7 @@ public:
         std::string author = authorInput->getString();
         std::string desc = descInput->getString();
 
-        int result = Macro::save(author, desc, path.string(), jsonToggle->isToggled());
+        int result = Macro::save(author, desc, path.string(), selectedFormat);
 
         if (result != 0)
             return FLAlertLayer::create("Error", "There was an error saving the macro. ID: " + std::to_string(result), "Ok")->show();
