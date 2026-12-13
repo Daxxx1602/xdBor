@@ -46,7 +46,7 @@ class Bot {
 
     static void toggleSpeedhack();
 
-    static void recordAction(int frame, int button, bool player2, bool hold);
+    static void recordAction(int frame, int button, bool isPlayer1, bool hold);
 
     static void recordFrameFix(int frame, PlayerObject* p1, PlayerObject* p2);
 
