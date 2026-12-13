@@ -85,43 +85,40 @@ class $modify(PauseLayer) {
         
         btn->setID("pause-button"_spr);
 
-        // Node IDs is a required dependency, so use the real pause-menu
-        // button container instead of creating a detached fallback menu.
-        CCNode* menu = this->getChildByID("right-button-menu");
-        if (!menu) {
-            log::warn("xdBot: right-button-menu was not found; pause button was not added");
-            return;
-        }
+        // Node IDs places the side menus inside PauseLayer's main-layer,
+        // not directly under PauseLayer itself.
+        Loader::get()->queueInMainThread([this, btn] {
+            auto mainLayer = this->getChildByID("main-layer");
+            auto menu = mainLayer ? mainLayer->getChildByID("right-button-menu") : nullptr;
+            if (!menu) {
+                log::warn("xdBot: right-button-menu was not found under main-layer");
+                btn->removeFromParentAndCleanup(true);
+                return;
+            }
 
-        menu->addChild(btn);
-
-        // PauseLayer and other mods finish adding their buttons through the
-        // customSetup hook chain. Reposition once that chain has completed:
-        // keep vanilla (non-namespaced) buttons first, then xdBot, then
-        // namespaced mod buttons. The parent menu still owns layout/position.
-        Loader::get()->queueInMainThread([menu, btn] {
-            if (!menu || !btn || btn->getParent() != menu) return;
-
+            // Add to the real right-side menu so its column layout controls
+            // the button position and keeps it moving with the vanilla menu.
             auto children = menu->getChildren();
             if (!children) return;
 
-            unsigned int insertAt = children->count();
+            // Insert immediately after the vanilla right-side controls.
+            // This puts xdBot below vanilla buttons and ahead of mod buttons.
+            unsigned int insertAt = 0;
             for (unsigned int i = 0; i < children->count(); ++i) {
                 auto child = typeinfo_cast<CCNode*>(children->objectAtIndex(i));
-                if (!child || child == btn) continue;
-
+                if (!child) continue;
                 auto id = child->getID();
-                if (id.find('/') != std::string::npos || id.find('.') != std::string::npos) {
-                    insertAt = i;
-                    break;
+                if (id == "options-button" || id == "hide-pause-menu-button" ||
+                    id == "speed-modifier-button" || id == "practice-ui-button") {
+                    insertAt = i + 1;
                 }
             }
 
             btn->retain();
-            children->removeObject(btn, false);
-            children->insertObject(btn, std::min(insertAt, children->count()));
+            btn->removeFromParentAndCleanup(false);
+            menu->getChildren()->insertObject(btn, std::min(insertAt, menu->getChildren()->count()));
             btn->release();
-
+            menu->addChild(btn);
             menu->updateLayout();
         });
     }
