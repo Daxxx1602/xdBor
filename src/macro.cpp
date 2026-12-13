@@ -163,7 +163,7 @@ std::vector<uint8_t> exportGDR2(Macro const& macro) {
     GDR2Writer replayExtension;
     replayExtension.writeVarint(macro.frameFixes.size());
     for (auto const& fix : macro.frameFixes) {
-        replayExtension.writeVarint(static_cast<uint64_t>(std::max(fix.frame, 0)));
+        replayExtension.writeVarint(static_cast<uint64_t>(std::max(fix.frame - 1, 0)));
         replayExtension.writeBE(fix.p1.pos.x);
         replayExtension.writeBE(fix.p1.pos.y);
         replayExtension.writeBE(fix.p1.rotation);
@@ -195,7 +195,7 @@ std::vector<uint8_t> exportGDR2(Macro const& macro) {
     auto writeInputs = [&](std::vector<input const*> const& events) {
         uint64_t previousFrame = 0;
         for (auto const* event : events) {
-            uint64_t frame = event->frame;
+            uint64_t frame = event->frame > 0 ? static_cast<uint64_t>(event->frame - 1) : 0;
             uint64_t delta = frame >= previousFrame ? frame - previousFrame : 0;
             uint64_t packed = macro.platformer
                 ? ((delta << 3) | ((static_cast<uint64_t>(event->button) & 0x3) << 1) |
@@ -294,7 +294,7 @@ std::optional<Macro> Macro::importGDR2(std::vector<uint8_t> const& data) {
             uint64_t frame = 0;
             gdr::FrameFix fix{};
             if (!extensionReader.readVarint(frame) ||
-                frame > static_cast<uint64_t>(std::numeric_limits<int>::max()) ||
+                frame >= static_cast<uint64_t>(std::numeric_limits<int>::max()) ||
                 !extensionReader.readBE(fix.p1.pos.x) ||
                 !extensionReader.readBE(fix.p1.pos.y) ||
                 !extensionReader.readBE(fix.p1.rotation) ||
@@ -305,7 +305,7 @@ std::optional<Macro> Macro::importGDR2(std::vector<uint8_t> const& data) {
                 !extensionReader.readBool(fix.p2.rotate))
                 return std::nullopt;
 
-            fix.frame = static_cast<int>(frame);
+            fix.frame = static_cast<int>(frame) + 1;
             macro.frameFixes.push_back(fix);
         }
     }
@@ -343,10 +343,11 @@ std::optional<Macro> Macro::importGDR2(std::vector<uint8_t> const& data) {
         uint64_t delta = platformer ? (packed >> 3) : (packed >> 1);
         int button = platformer ? static_cast<int>((packed >> 1) & 0b11) : 1;
         bool down = (packed & 1) != 0;
-        if (delta > static_cast<uint64_t>(std::numeric_limits<int>::max()) - frameBase)
+        const uint64_t maxInternalFrame = static_cast<uint64_t>(std::numeric_limits<int>::max()) - 1;
+        if (frameBase > maxInternalFrame || delta > maxInternalFrame - frameBase)
             return std::nullopt;
         frameBase += delta;
-        const int frame = static_cast<int>(frameBase);
+        const int frame = static_cast<int>(frameBase) + 1;
         macro.inputs.emplace_back(frame, button, player2, down);
 
         if (hasInputExtensions) {
