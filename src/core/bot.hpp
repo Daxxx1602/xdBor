@@ -7,7 +7,6 @@
 #include "../renderer/renderer.hpp"
 #include "../settings/settings.hpp"
 #include <Geode/Geode.hpp>
-#include <eclipse.eclipse-menu/include/config.hpp>
 
 enum state { none, recording, playing };
 
@@ -156,11 +155,6 @@ class Bot {
         for (auto& cb : onTpsEnabledChanged)
             cb(enabled);
 
-        if (Loader::get()->getLoadedMod("eclipse.eclipse-menu")) {
-            eclipse::config::setInternal("global.tpsbypass.toggle", enabled);
-            if (enabled)
-                eclipse::config::setInternal("global.tpsbypass", static_cast<double>(tps));
-        }
     }
 
     void setTps(float newTps) {
