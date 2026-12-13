@@ -1,4 +1,11 @@
-#include "../includes.hpp"
+#pragma once
+
+#include <Geode/Geode.hpp>
+
+#include <filesystem>
+#include <string>
+#include <unordered_map>
+#include <vector>
 
 const std::vector<std::string> buttonNames = { "hold_click", "release_click", "hold_left", "release_left", "hold_right", "release_right" };
 
@@ -6,7 +13,7 @@ const std::unordered_map<int, std::string> buttonInts = { {1, "click"}, {2, "lef
 
 struct ClickSetting {
     bool disabled = false;
-    asp::fs::Path path;
+    std::filesystem::path path;
     int volume = 100;
     float pitch = 1.f;
 };
@@ -17,7 +24,7 @@ struct matjson::Serialize<ClickSetting> {
         ClickSetting setts;
 
         setts.disabled = value["disabled"].asBool().unwrapOr(true);
-        setts.path = asp::fs::Path(value["path"].asString().unwrapOrDefault());
+        setts.path = std::filesystem::path(value["path"].asString().unwrapOrDefault());
         setts.volume = value["volume"].asInt().unwrapOrDefault();
         setts.pitch = static_cast<float>(value["pitch"].asDouble().unwrapOrDefault());
 
@@ -28,7 +35,7 @@ struct matjson::Serialize<ClickSetting> {
         matjson::Value obj;
 
         obj["disabled"] = sett.disabled;
-        obj["path"] = sett.path.string();
+        obj["path"] = geode::utils::string::pathToString(sett.path);
         obj["volume"] = sett.volume;
         obj["pitch"] = sett.pitch;
 

@@ -4,14 +4,17 @@
 		"win": "2.2091",
 		"android": "2.2091"
 	},
-	"version": "3.0.0",
-	"id": "yves.xdbot",
+	"version": "2.7.0",
+	"id": "zilko.xdbot",
 	"name": "xdBot",
-	"developers": [
-		"Zilkos",
-		"yves"
-	 ],
+	"developer": "Zilko",
 	"description": "Best Free Bot fr",
+	"dependencies": {
+		"eclipse.eclipse-menu": {
+			"version": ">=1.8.3",
+			"required": false
+		}
+	},
 	"settings": {
 		"button-setting": {
 			"type": "custom:button",
@@ -27,9 +30,20 @@
 				"Frame Fixes"
 			]
 		},
+		"default_save_format": {
+			"type": "string",
+			"name": "Default Save Format",
+			"description": "Default format for saving macros.",
+			"default": "GDR2",
+			"one-of": [
+				"GDR2",
+				"GDR",
+				"JSON"
+			]
+		},
 		"frame_offset": {
 			"name": "Frame Offset",
-			"description": "Adds a frame offset when recording or playing macros",
+			"description": "Adds a frame offset when recording or playing macros.",
 			"type": "int",
 			"default": 0,
 			"min": -8,
@@ -38,6 +52,12 @@
 		"endscreen_button": {
 			"name": "Button at Endscreen",
 			"description": "Shows the menu button at the endscreen.",
+			"type": "bool",
+			"default": false
+		},
+		"open_menu_instant": {
+			"name": "Open Menu Instantly",
+			"description": "Opens the menu without the opening animation.",
 			"type": "bool",
 			"default": false
 		},
@@ -53,17 +73,131 @@
 		"macros_folder": {
 			"name": "Macro Save Location",
 			"type": "folder",
-			"default": "{gd_dir}/macros"
+			"default": {
+				"win": "{gd_dir}/macros",
+				"mac": "{gd_dir}/macros",
+				"android": "{gd_dir}/macros",
+				"ios": "{gd_dir}/macros"
+			},
+			"platforms": [
+				"win",
+				"mac",
+				"android"
+			]
 		},
 		"autosaves_folder": {
 			"name": "Auto Saves Location",
 			"type": "folder",
-			"default": "{gd_dir}/autosaves"
+			"default": {
+				"win": "{gd_dir}/autosaves",
+				"mac": "{gd_dir}/autosaves",
+				"android": "{gd_dir}/autosaves",
+				"ios": "{gd_dir}/autosaves"
+			},
+			"platforms": [
+				"win",
+				"mac",
+				"android"
+			]
 		},
 		"render_folder": {
 			"name": "Render Save Location",
 			"type": "folder",
-			"default": "{gd_dir}/renders"
+			"default": {
+				"win": "{gd_dir}/renders",
+				"mac": "{gd_dir}/renders",
+				"android": "{gd_dir}/renders",
+				"ios": "{gd_dir}/renders"
+			},
+			"platforms": [
+				"win",
+				"mac",
+				"android"
+			]
+		},
+		"open_menu_keybind": {
+			"name": "Open Menu Keybind",
+			"description": "The keybind to open the xdBot menu.",
+			"type": "keybind",
+			"default": "Alt+F",
+			"category": "universal",
+			"migrate-from": "zilko.xdbot/open_menu"
+		},
+		"toggle_recording_keybind": {
+			"name": "Recording Keybind",
+			"description": "The keybind to start and stop recording a macro.",
+			"type": "keybind",
+			"default": "Alt+G",
+			"category": "gameplay",
+			"migrate-from": "zilko.xdbot/toggle_recording"
+		},
+		"toggle_playing_keybind": {
+			"name": "Playing Keybind",
+			"description": "The keybind to start and stop playing a macro.",
+			"type": "keybind",
+			"default": "Alt+H",
+			"category": "gameplay",
+			"migrate-from": "zilko.xdbot/toggle_playing"
+		},
+		"toggle_speedhack_keybind": {
+			"name": "Speedhack Keybind",
+			"description": "The keybind to toggle speedhack.",
+			"type": "keybind",
+			"default": "Alt+S",
+			"category": "gameplay",
+			"migrate-from": "zilko.xdbot/toggle_speedhack"
+		},
+		"toggle_noclip_keybind": {
+			"name": "Noclip Keybind",
+			"description": "The keybind to toggle noclip.",
+			"type": "keybind",
+			"default": "Alt+N",
+			"category": "gameplay",
+			"migrate-from": "zilko.xdbot/toggle_noclip"
+		},
+		"toggle_frame_stepper_keybind": {
+			"name": "Frame Stepper Keybind",
+			"description": "The keybind to toggle the frame stepper.",
+			"type": "keybind",
+			"default": "Alt+C",
+			"category": "gameplay",
+			"migrate-from": "zilko.xdbot/toggle_frame_stepper"
+		},
+		"step_frame_keybind": {
+			"name": "Step Frame Keybind",
+			"description": "The keybind to step a frame when the frame stepper is enabled.",
+			"type": "keybind",
+			"default": "V",
+			"category": "gameplay",
+			"migrate-from": "zilko.xdbot/step_frame"
+		},
+		"backstep_frame_keybind": {
+			"name": "Backstep Frame Keybind",
+			"description": "The keybind to go back a frame when the frame stepper is enabled.",
+			"type": "keybind",
+			"default": "Shift+V",
+			"category": "gameplay"
+		},
+		"show_trajectory_keybind": {
+			"name": "Show Trajectory Keybind",
+			"description": "The keybind to toggle the trajectory while recording a macro.",
+			"type": "keybind",
+			"default": "Alt+T",
+			"category": "gameplay",
+			"migrate-from": "zilko.xdbot/show_trajectory"
+		},
+		"toggle_render_keybind": {
+			"name": "Render Keybind",
+			"description": "The keybind to start and stop the renderer.",
+			"type": "keybind",
+			"default": "Alt+P",
+			"category": "gameplay",
+			"migrate-from": "zilko.xdbot/toggle_render",
+			"platforms": [
+				"win",
+				"mac",
+				"android"
+			]
 		},
 		"background_color": {
 			"name": "Menu background color",
@@ -74,28 +208,19 @@
 			"name": "Keybinds on editor",
 			"description": "Enables keybinds while on the level editor.",
 			"type": "bool",
-			"default": false,
-			"platforms": [
-				"win"
-			]
+			"default": false
 		},
 		"disable_keybinds": {
 			"name": "Disable keybinds",
 			"description": "Disables all keybinds.",
 			"type": "bool",
-			"default": false,
-			"platforms": [
-				"win"
-			]
+			"default": false
 		},
 		"recording_only_keybinds": {
 			"name": "Keybinds only while recording",
 			"description": "Keybinds only work while recording a macro.",
 			"type": "bool",
-			"default": false,
-			"platforms": [
-				"win"
-			]
+			"default": false
 		},
 		"level_settings_button": {
 			"name": "Show Button At Settings",
@@ -115,13 +240,6 @@
 			"type": "bool",
 			"default": true
 		},
-		"frame_fixes_limit": {
-			"name": "Frame Fixes Limit in FPS",
-			"description": "Limits how many frame fixes per second there will be.",
-			"type": "int",
-			"default": 240,
-			"min": 1
-		},
 		"auto_stop_playing": {
 			"name": "Auto Stop Playing",
 			"description": "Stops playing the macro when it ends.",
@@ -134,104 +252,35 @@
 			"type": "bool",
 			"default": false
 		},
-		"open_menu": {
-			"type": "keybind",
-			"name": "Open Menu",
-			"description": "Open Menu.",
-			"default": "Alt+F",
-			"category": "universal",
-			"platforms": [
-				"win"
-			],
-			"migrate-from": "zilko.xdbot/open_menu"
+		"lock_delta_mode": {
+			"name": "Lock Delta Mode",
+			"description": "Controls whether lock delta prioritizes accuracy or performance.",
+			"type": "string",
+			"default": "Accuracy",
+			"one-of": [
+				"Accuracy",
+				"Fast"
+			]
 		},
-		"toggle_recording": {
-			"type": "keybind",
-			"name": "Record macro",
-			"description": "Toggles recording.",
-			"default": "Alt+G",
-			"category": "gameplay",
-			"platforms": [
-				"win"
-			],
-			"migrate-from": "zilko.xdbot/toggle_recording"
+		"lock_delta_real_time": {
+			"name": "Lock Delta Real Time",
+			"description": "When disabled, caps how many physics steps lock delta can process per visual frame.",
+			"type": "bool",
+			"default": true
 		},
-		"toggle_playing": {
-			"type": "keybind",
-			"name": "Play macro",
-			"description": "Toggles playing.",
-			"default": "Alt+H",
-			"category": "gameplay",
-			"platforms": [
-				"win"
-			],
-			"migrate-from": "zilko.xdbot/toggle_playing"
+		"lock_delta_max_upr": {
+			"name": "Lock Delta Max UPR",
+			"description": "Maximum updates per render when lock delta real time is disabled.",
+			"type": "int",
+			"default": 10,
+			"min": 1,
+			"max": 200
 		},
-		"toggle_speedhack": {
-			"type": "keybind",
-			"name": "Speedhack",
-			"description": "Toggles speedhack.",
-			"default": "Alt+S",
-			"category": "gameplay",
-			"platforms": [
-				"win"
-			],
-			"migrate-from": "zilko.xdbot/toggle_speedhack"
-		},
-		"toggle_noclip": {
-			"type": "keybind",
-			"name": "NoClip",
-			"description": "Toggles NoClip.",
-			"default": "Alt+N",
-			"category": "gameplay",
-			"platforms": [
-				"win"
-			],
-			"migrate-from": "zilko.xdbot/toggle_noclip"
-		},
-		"toggle_frame_stepper": {
-			"type": "keybind",
-			"name": "Toggle Frame Stepper",
-			"description": "Toggles frame stepper.",
-			"default": "Alt+C",
-			"category": "gameplay",
-			"platforms": [
-				"win"
-			],
-			"migrate-from": "zilko.xdbot/toggle_frame_stepper"
-		},
-		"step_frame": {
-			"type": "keybind",
-			"name": "Advance frame",
-			"description": "Advances one frame if frame stepper is on.",
-			"default": "V",
-			"category": "gameplay",
-			"platforms": [
-				"win"
-			],
-			"migrate-from": "zilko.xdbot/step_frame"
-		},
-		"show_trajectory": {
-			"type": "keybind",
-			"name": "Show Trajectory",
-			"description": "Toggles Show Trajectory.",
-			"default": "Alt+T",
-			"category": "gameplay",
-			"platforms": [
-				"win"
-			],
-			"migrate-from": "zilko.xdbot/show_trajectory"
-		},
-		"toggle_render": {
-			"type": "keybind",
-			"name": "Render",
-			"description": "Toggles rendering.",
-			"default": "Alt+P",
-			"category": "gameplay",
-			"platforms": [
-				"win"
-			],
-			"migrate-from": "zilko.xdbot/toggle_render"
+		"lock_delta_use_visual_updates": {
+			"name": "Lock Delta Visual Updates",
+			"description": "Scales the max UPR cap by the current visual FPS when lock delta real time is disabled.",
+			"type": "bool",
+			"default": true
 		}
 	},
 	"resources": {
@@ -249,9 +298,8 @@
 		]
 	},
 	"links": {
-		"homepage": "https://yves.moe",
-		"source": "https://github.com/Yvess7/xdBot"
-
+		"source": "https://github.com/slideglide/xdBot",
+		"community": "https://discord.gg/w6yvdzVzBd"
 	},
 	"tags": [
 		"gameplay",

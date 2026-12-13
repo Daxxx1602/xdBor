@@ -1,7 +1,7 @@
 #pragma once
 
 #include <string>
-#include <asp/fs/Path.hpp>
+#include <filesystem>
 #include "export.hpp"
 
 BEGIN_FFMPEG_NAMESPACE_V
@@ -313,13 +313,13 @@ struct RenderSettings {
     HardwareAccelerationType m_hardwareAccelerationType = HardwareAccelerationType::NONE;
     PixelFormat m_pixelFormat = PixelFormat::RGB0;
     std::string m_codec;
-    std::string m_colorspaceFilters = "";
+    std::string m_colorspaceFilters;
     bool m_doVerticalFlip = true;
     int64_t m_bitrate = 30000000;
     uint32_t m_width = 1920;
     uint32_t m_height = 1080;
     uint16_t m_fps = 60;
-    asp::fs::Path m_outputFile;
+    std::filesystem::path m_outputFile;
 };
 
 END_FFMPEG_NAMESPACE_V
