@@ -140,16 +140,16 @@ void RecordLayer::openSaveMacro(CCObject *) {
     }
 
 #ifdef GEODE_IS_IOS
-    std::filesystem::path path = Mod::get()->getSaveDir() / "macros";
+    asp::fs::Path path = Mod::get()->getSaveDir() / "macros";
 #else
-    std::filesystem::path path = Mod::get()->getSettingValue<std::filesystem::path>("macros_folder");
+    asp::fs::Path path = Mod::get()->getSettingValue<asp::fs::Path>("macros_folder");
 #endif
 
-    if (!std::filesystem::exists(path) && !utils::file::createDirectoryAll(path).isOk()) {
+    if (!path.exists() && !utils::file::createDirectoryAll(path).isOk()) {
         FLAlertLayer::create(
             "Error",
             ("There was an error getting the folder \"" +
-             geode::utils::string::pathToString(path) + "\". ID: 10")
+             path.string() + "\". ID: 10")
                 .c_str(),
             "OK"
         )->show();
@@ -574,13 +574,13 @@ void RecordLayer::openPresets(CCObject *) {
 
 void RecordLayer::onAutosaves(CCObject *) {
 #ifdef GEODE_IS_IOS
-    std::filesystem::path path = Mod::get()->getSaveDir() / "autosaves";
+    asp::fs::Path path = Mod::get()->getSaveDir() / "autosaves";
 #else
-    std::filesystem::path path =
-        Mod::get()->getSettingValue<std::filesystem::path>("autosaves_folder");
+    asp::fs::Path path =
+        Mod::get()->getSettingValue<asp::fs::Path>("autosaves_folder");
 #endif
 
-    if (std::filesystem::exists(path)) {
+    if (path.exists()) {
         if (auto* layer = LoadMacroLayer::create(static_cast<geode::Popup*>(this), nullptr, true)) {
             layer->m_noElasticity = true;
             layer->show();
