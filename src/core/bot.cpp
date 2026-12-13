@@ -213,17 +213,17 @@ void Bot::tryAutosave(GJGameLevel* level, CheckpointObject* cp) {
         return;
 
 #ifdef GEODE_IS_IOS
-    std::filesystem::path autoSavesPath = bot.mod->getSaveDir() / "autosaves";
+    asp::fs::Path autoSavesPath = bot.mod->getSaveDir() / "autosaves";
 #else
-    std::filesystem::path autoSavesPath = bot.mod->getSettingValue<std::filesystem::path>("autosaves_folder");
+    asp::fs::Path autoSavesPath = bot.mod->getSettingValue<asp::fs::Path>("autosaves_folder");
 #endif
-    if (!std::filesystem::exists(autoSavesPath)) {
+    if (!autoSavesPath.exists()) {
         log::debug("Failed to access auto saves path.");
         return;
     }
 
     std::filesystem::path path =
-        autoSavesPath / fmt::format("autosave_{}_{}", level->m_levelName, bot.currentSession);
+        autoSavesPath.toStdPath() / fmt::format("autosave_{}_{}", level->m_levelName, bot.currentSession);
     std::error_code ec;
     std::filesystem::remove(path.string() + ".gdr2", ec);
     if (ec)
