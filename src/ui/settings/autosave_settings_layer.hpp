@@ -11,7 +11,7 @@ class AutoSaveLayer : public geode::Popup {
     CCLabelBMFont *intervalLbl = nullptr;
     CCLabelBMFont *intervalLbl2 = nullptr;
 
-    void textChanged(CCTextInputNode *) override {
+    void textChanged() {
         std::string str = intervalInput->getString();
         float mins = geode::utils::numFromString<float>(str).unwrapOr(0.f);
 
