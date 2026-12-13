@@ -122,7 +122,7 @@ void appendGDHIncompat(std::vector<std::string>& settingsToDisable) {
         return;
 
     auto configPath = mod->getSaveDir() / "config.json";
-    if (!std::filesystem::exists(configPath))
+    if (!configPath.exists())
         return;
 
     auto jsonResult = geode::utils::file::readJson(configPath);
