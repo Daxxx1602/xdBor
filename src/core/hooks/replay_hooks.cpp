@@ -328,7 +328,7 @@ class $modify(BGLHook, GJBaseGameLayer) {
                 !queuedMacroInput)
                 return;
 
-            return GJBaseGameLayer::handleButton(hold, button, player2);
+            return GJBaseGameLayer::handleButton(hold, button, isPlayer1);
         }
 
         int frame = Bot::getCurrentFrame();
@@ -337,12 +337,12 @@ class $modify(BGLHook, GJBaseGameLayer) {
             Bot::hasIncompatibleMods();
 
         if (bot.state != state::recording)
-            return GJBaseGameLayer::handleButton(hold, button, player2);
+            return GJBaseGameLayer::handleButton(hold, button, isPlayer1);
 
         if (bot.inputFixes)
             Bot::recordFrameFix(frame, m_player1, m_player2);
 
-        GJBaseGameLayer::handleButton(hold, button, player2);
+        GJBaseGameLayer::handleButton(hold, button, isPlayer1);
 
         if (!m_levelSettings->m_twoPlayerMode)
             player2 = false;
