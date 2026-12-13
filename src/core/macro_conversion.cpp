@@ -21,11 +21,11 @@ std::filesystem::path nextAvailablePath(std::filesystem::path path) {
     if (!std::filesystem::exists(path))
         return path;
 
-    auto stem = geode::utils::string::pathToString(path.stem());
-    auto extension = geode::utils::string::pathToString(path.extension());
+    auto stem = path.stem().string();
+    auto extension = path.extension().string();
 
     if (extension == ".json" && path.stem().extension() == ".gdr") {
-        stem = geode::utils::string::pathToString(path.stem().stem());
+        stem = path.stem().stem().string();
         extension = ".gdr.json";
     }
 
@@ -51,7 +51,7 @@ LoadResult load(std::filesystem::path const& path) {
         return result;
     }
 
-    auto readResult = geode::utils::file::readBinary(path);
+    auto readResult = geode::utils::file::readBinary(asp::fs::Path(path.string()));
     if (readResult.isErr()) {
         log::error("Failed to read macro file {}: {}", path, readResult.unwrapErr());
         return result;
@@ -104,7 +104,7 @@ int save(BotReplay& replay,
     if (data.empty())
         return 23;
 
-    auto writeResult = geode::utils::file::writeBinary(finalPath, data);
+    auto writeResult = geode::utils::file::writeBinary(asp::fs::Path(finalPath.string()), data);
     if (writeResult.isErr()) {
         log::error("Failed to write file: {}", writeResult.unwrapErr());
         return 20;
@@ -140,7 +140,7 @@ Result<ImportResult> importFile(std::filesystem::path const& sourcePath,
     if (exportResult.isErr())
         return Err(exportResult.unwrapErr());
 
-    auto writeResult = geode::utils::file::writeBinary(targetPath, exportResult.unwrap());
+    auto writeResult = geode::utils::file::writeBinary(asp::fs::Path(targetPath.string()), exportResult.unwrap());
     if (writeResult.isErr())
         return Err(fmt::format("Failed to write macro file: {}", writeResult.unwrapErr()));
 
