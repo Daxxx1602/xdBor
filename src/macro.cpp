@@ -18,7 +18,9 @@ class GDR2Reader {
 public:
     explicit GDR2Reader(std::span<std::uint8_t const> data) : m_data(data) {}
 
-    size_t remainingEstimate() const { return m_data.size(); }\n\n    bool readBytes(void* out, size_t size) {
+    size_t remainingEstimate() const { return m_data.size(); }
+
+    bool readBytes(void* out, size_t size) {
         if (size > m_data.size()) return false;
         std::memcpy(out, m_data.data(), size);
         m_data = m_data.subspan(size);
