@@ -244,7 +244,7 @@ std::optional<Macro> Macro::importGDR2(std::vector<uint8_t> const& data) {
         !reader.readBool(macro.ldm))
         return std::nullopt;
 
-    macro.gameVersion = static_cast<float>(gameVersion);
+    macro.gameVersion = static_cast<float>(gameVersion) / 10000.f;
     macro.framerate = static_cast<float>(framerate);
     static_cast<gdr::Replay<Macro, input>&>(macro).seed = replaySeed;
     macro.seed = static_cast<uintptr_t>(replaySeed);
@@ -260,7 +260,14 @@ std::optional<Macro> Macro::importGDR2(std::vector<uint8_t> const& data) {
         !reader.readString(macro.levelInfo.name))
         return std::nullopt;
 
-    macro.botInfo.version = std::to_string(botVersion);
+    if (macro.botInfo.name == "xdBot" && botVersion >= 1000) {
+        int major = botVersion / 1000;
+        int minor = (botVersion / 100) % 10;
+        int patch = botVersion % 100;
+        macro.botInfo.version = fmt::format("v{}.{}.{}", major, minor, patch);
+    } else {
+        macro.botInfo.version = std::to_string(botVersion);
+    }
     macro.platformer = platformer;
 
     uint64_t extensionSize = 0;
