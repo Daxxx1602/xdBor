@@ -72,39 +72,39 @@ class RecordLayer : public geode::Popup {
     ~RecordLayer() override {
         if (widthInput) {
             widthInput->unfocus();
-            widthInput
+
         }
         if (heightInput) {
             heightInput->unfocus();
-            heightInput
+
         }
         if (bitrateInput) {
             bitrateInput->unfocus();
-            bitrateInput
+
         }
         if (fpsInput) {
             fpsInput->unfocus();
-            fpsInput
+
         }
         if (codecInput) {
             codecInput->unfocus();
-            codecInput
+
         }
         if (seedInput) {
             seedInput->unfocus();
-            seedInput
+
         }
         if (speedhackInput) {
             speedhackInput->unfocus();
-            speedhackInput
+
         }
         if (respawnInput) {
             respawnInput->unfocus();
-            respawnInput
+
         }
         if (tpsInput) {
             tpsInput->unfocus();
-            tpsInput
+
         }
         cocos2d::CCTouchDispatcher::get()->unregisterForcePrio(this);
         Bot::get().layer = nullptr;
