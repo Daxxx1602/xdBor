@@ -14,7 +14,8 @@
 #include <cstddef>
 #include <dlfcn.h>
 
-namespace geode::addresser::detail {
+namespace geode::addresser {
+namespace detail {
     template <class Class>
     Class* rawVtableInstance(char const* symbol) {
         alignas(Class) static std::byte storage[sizeof(Class)]{};
@@ -52,5 +53,7 @@ template <>
 inline GJBaseGameLayer* cachedInstance<GJBaseGameLayer>() {
     return detail::rawVtableInstance<GJBaseGameLayer>("_ZTV15GJBaseGameLayer");
 }
+
+} // namespace geode::addresser
 
 #endif
