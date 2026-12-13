@@ -1,7 +1,9 @@
 #include "../includes.hpp"
 #include <Geode/modify/GJBaseGameLayer.hpp>
 
-class $modify(GJBaseGameLayer) {
+class $modify(XdBotTPSBaseLayer, GJBaseGameLayer) {
+
+    using geode::Modify<XdBotTPSBaseLayer, GJBaseGameLayer>::Modify;
 
     void update(float dt) {
         auto& g = Global::get();
