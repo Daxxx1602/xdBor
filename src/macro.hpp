@@ -59,6 +59,10 @@ public:
 
     static void updateTPS();
 
+    static bool isGDR2Data(std::vector<std::uint8_t> const& data);
+
+    static std::optional<Macro> importGDR2(std::vector<std::uint8_t> const& data);
+
     static bool loadXDFile(asp::fs::Path path);
 
     static Macro XDtoGDR(asp::fs::Path path);
