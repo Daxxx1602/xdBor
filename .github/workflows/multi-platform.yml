@@ -1,4 +1,5 @@
 name: Build Geode Mod
+# Runtime crash fix validation build
 
 on:
   workflow_dispatch:
