@@ -42,6 +42,11 @@ namespace gdr {
 		cocos2d::CCPoint pos = { 0.f, 0.f };
 		float rotation = 0.f;
 		bool rotate = true;
+		// GDR2 "Phys" input extensions may carry velocity snapshots. Legacy
+		// xdBot frame-fix extensions do not, so keep this explicitly optional.
+		double xVelocity = 0.0;
+		double yVelocity = 0.0;
+		bool hasVelocity = false;
 	};
 
 	struct FrameFix {
