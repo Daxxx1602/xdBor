@@ -392,6 +392,9 @@ std::optional<Macro> Macro::importGDR2(std::vector<uint8_t> const& data) {
                 player.pos = cocos2d::CCPoint{x, y};
                 player.rotation = rotation;
                 player.rotate = true;
+                player.xVelocity = xVelocity;
+                player.yVelocity = yVelocity;
+                player.hasVelocity = true;
             }
         }
     }
