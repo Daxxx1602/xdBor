@@ -242,6 +242,29 @@ class $modify(BGLHook, GJBaseGameLayer) {
     }
 
     if (g.state == state::playing) {
+      // Some macros begin away from the level's normal spawn point. Their
+      // first position snapshot is commonly recorded on frame 2, but waiting
+      // until the post-physics frame-fix stage can let the default spawn
+      // position collide before the player is moved. Prime that initial
+      // snapshot before the first physics update. Only do this for snapshots
+      // recorded at the very start; later first snapshots may be sparse
+      // frame-fix samples rather than the true starting position.
+      if (g.frameFixes && g.currentFrameFix == 0 &&
+          !g.macro.frameFixes.empty() &&
+          g.macro.frameFixes.front().frame <= 2 &&
+          frame < g.macro.frameFixes.front().frame) {
+        auto const& initialFix = g.macro.frameFixes.front();
+        m_player1->setPosition(initialFix.p1.pos);
+        if (initialFix.p1.rotate)
+          m_player1->setRotation(initialFix.p1.rotation);
+
+        if (m_gameState.m_isDualMode) {
+          m_player2->setPosition(initialFix.p2.pos);
+          if (initialFix.p2.rotate)
+            m_player2->setRotation(initialFix.p2.rotation);
+        }
+      }
+
       handlePlaying(frame);
       // Input Fixes are captured inside handleButton, before the original
       // button handler runs, so replay their corrections at that same point.
