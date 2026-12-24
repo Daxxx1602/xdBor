@@ -278,9 +278,11 @@ class $modify(BGLHook, GJBaseGameLayer) {
       }
 
       handlePlaying(frame);
-      // Input Fixes are captured inside handleButton, before the original
-      // button handler runs, so replay their corrections at that same point.
-      if (g.state == state::playing && g.inputFixes)
+      // Match Slideglide's playback order: apply saved physics snapshots
+      // before the base queued-button/physics stage. Applying them after this
+      // call allows the next engine update to overwrite the correction and
+      // collide the player at the stale position.
+      if (g.state == state::playing && (g.frameFixes || g.inputFixes))
         handleFrameFixes(frame);
     }
 
@@ -288,11 +290,6 @@ class $modify(BGLHook, GJBaseGameLayer) {
 
     if (g.state == state::none)
       return;
-
-    // Frame Fixes are recorded after processQueuedButtons. Apply them at the
-    // same point during playback rather than one stage earlier.
-    if (g.state == state::playing && g.frameFixes)
-      handleFrameFixes(frame);
 
     g.previousFrame = frame;
 
