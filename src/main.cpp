@@ -252,7 +252,7 @@ class $modify(BGLHook, GJBaseGameLayer) {
       if (g.frameFixes && g.currentFrameFix == 0 &&
           !g.macro.frameFixes.empty() &&
           g.macro.frameFixes.front().frame <= 2 &&
-          frame < g.macro.frameFixes.front().frame) {
+          frame <= g.macro.frameFixes.front().frame) {
         auto const& initialFix = g.macro.frameFixes.front();
         m_player1->setPosition(initialFix.p1.pos);
         if (initialFix.p1.rotate)
