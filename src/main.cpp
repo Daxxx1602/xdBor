@@ -254,11 +254,15 @@ class $modify(BGLHook, GJBaseGameLayer) {
           g.macro.frameFixes.front().frame <= 2 &&
           frame <= g.macro.frameFixes.front().frame) {
         auto const& initialFix = g.macro.frameFixes.front();
+        // Keep the engine's internal physics position in sync with the
+        // cocos node position. PlayerObject maintains both values.
+        m_player1->m_position = initialFix.p1.pos;
         m_player1->setPosition(initialFix.p1.pos);
         if (initialFix.p1.rotate)
           m_player1->setRotation(initialFix.p1.rotation);
 
         if (m_gameState.m_isDualMode) {
+          m_player2->m_position = initialFix.p2.pos;
           m_player2->setPosition(initialFix.p2.pos);
           if (initialFix.p2.rotate)
             m_player2->setRotation(initialFix.p2.rotation);
@@ -393,11 +397,15 @@ class $modify(BGLHook, GJBaseGameLayer) {
 
       // A frame-fix entry is a complete position snapshot. Zero is a valid
       // coordinate and zero degrees is a valid rotation, not a missing value.
+      // Restore both the engine physics position and the visible node
+      // position; changing only CCNode::setPosition can leave stale physics.
+      m_player1->m_position = fix.p1.pos;
       m_player1->setPosition(fix.p1.pos);
       if (fix.p1.rotate)
         m_player1->setRotation(fix.p1.rotation);
 
       if (m_gameState.m_isDualMode) {
+        m_player2->m_position = fix.p2.pos;
         m_player2->setPosition(fix.p2.pos);
         if (fix.p2.rotate)
           m_player2->setRotation(fix.p2.rotation);
