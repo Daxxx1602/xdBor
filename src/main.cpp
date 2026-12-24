@@ -241,15 +241,23 @@ class $modify(BGLHook, GJBaseGameLayer) {
         return pl->resetLevel();
     }
 
-    // Apply saved corrections before queued inputs are processed, matching the
-    // frame order used by the Slideglide port.
-    if (g.state == state::playing)
+    if (g.state == state::playing) {
       handlePlaying(frame);
+      // Input Fixes are captured inside handleButton, before the original
+      // button handler runs, so replay their corrections at that same point.
+      if (g.inputFixes)
+        handleFrameFixes(frame);
+    }
 
     GJBaseGameLayer::processQueuedButtons(dt, clearInputQueue);
 
     if (g.state == state::none)
       return;
+
+    // Frame Fixes are recorded after processQueuedButtons. Apply them at the
+    // same point during playback rather than one stage earlier.
+    if (g.state == state::playing && g.frameFixes)
+      handleFrameFixes(frame);
 
     g.previousFrame = frame;
 
@@ -349,34 +357,31 @@ class $modify(BGLHook, GJBaseGameLayer) {
       }
     }
 
-    if ((!g.frameFixes && !g.inputFixes) || !PlayLayer::get()) return;
+  }
 
-    while (g.currentFrameFix < g.macro.frameFixes.size() && frame >= g.macro.frameFixes[g.currentFrameFix].frame) {
-      auto& fix = g.macro.frameFixes[g.currentFrameFix];
+  void handleFrameFixes(int frame) {
+    auto& g = Global::get();
+    if ((!g.frameFixes && !g.inputFixes) || !PlayLayer::get())
+      return;
 
-      PlayerObject* p1 = m_player1;
-      PlayerObject* p2 = m_player2;
+    while (g.currentFrameFix < g.macro.frameFixes.size() &&
+           frame >= g.macro.frameFixes[g.currentFrameFix].frame) {
+      auto const& fix = g.macro.frameFixes[g.currentFrameFix];
 
-      cocos2d::CCPoint pos1 = p1->getPosition();
-      cocos2d::CCPoint pos2 = p2->getPosition();
-
-      if (fix.p1.pos.x != 0.f || fix.p1.pos.y != 0.f)
-        p1->setPosition(fix.p1.pos);
-        
-      if (fix.p1.rotate && fix.p1.rotation != 0.f)
-        p1->setRotation(fix.p1.rotation);
+      // A frame-fix entry is a complete position snapshot. Zero is a valid
+      // coordinate and zero degrees is a valid rotation, not a missing value.
+      m_player1->setPosition(fix.p1.pos);
+      if (fix.p1.rotate)
+        m_player1->setRotation(fix.p1.rotation);
 
       if (m_gameState.m_isDualMode) {
-        if (fix.p2.pos.x != 0.f || fix.p2.pos.y != 0.f)
-          p2->setPosition(fix.p2.pos);
-
-        if (fix.p2.rotate && fix.p2.rotation != 0.f)
-          p2->setRotation(fix.p2.rotation);
+        m_player2->setPosition(fix.p2.pos);
+        if (fix.p2.rotate)
+          m_player2->setRotation(fix.p2.rotation);
       }
 
       g.currentFrameFix++;
     }
-
   }
 
   void handleButton(bool hold, int button, bool player2) {
