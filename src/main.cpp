@@ -258,12 +258,20 @@ class $modify(BGLHook, GJBaseGameLayer) {
         // cocos node position. PlayerObject maintains both values.
         m_player1->m_position = initialFix.p1.pos;
         m_player1->setPosition(initialFix.p1.pos);
+        if (initialFix.p1.hasVelocity) {
+          m_player1->m_platformerXVelocity = initialFix.p1.xVelocity;
+          m_player1->m_yVelocity = initialFix.p1.yVelocity;
+        }
         if (initialFix.p1.rotate)
           m_player1->setRotation(initialFix.p1.rotation);
 
         if (m_gameState.m_isDualMode) {
           m_player2->m_position = initialFix.p2.pos;
           m_player2->setPosition(initialFix.p2.pos);
+          if (initialFix.p2.hasVelocity) {
+            m_player2->m_platformerXVelocity = initialFix.p2.xVelocity;
+            m_player2->m_yVelocity = initialFix.p2.yVelocity;
+          }
           if (initialFix.p2.rotate)
             m_player2->setRotation(initialFix.p2.rotation);
         }
@@ -401,12 +409,20 @@ class $modify(BGLHook, GJBaseGameLayer) {
       // position; changing only CCNode::setPosition can leave stale physics.
       m_player1->m_position = fix.p1.pos;
       m_player1->setPosition(fix.p1.pos);
+      if (fix.p1.hasVelocity) {
+        m_player1->m_platformerXVelocity = fix.p1.xVelocity;
+        m_player1->m_yVelocity = fix.p1.yVelocity;
+      }
       if (fix.p1.rotate)
         m_player1->setRotation(fix.p1.rotation);
 
       if (m_gameState.m_isDualMode) {
         m_player2->m_position = fix.p2.pos;
         m_player2->setPosition(fix.p2.pos);
+        if (fix.p2.hasVelocity) {
+          m_player2->m_platformerXVelocity = fix.p2.xVelocity;
+          m_player2->m_yVelocity = fix.p2.yVelocity;
+        }
         if (fix.p2.rotate)
           m_player2->setRotation(fix.p2.rotation);
       }
