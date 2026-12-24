@@ -245,7 +245,7 @@ class $modify(BGLHook, GJBaseGameLayer) {
       handlePlaying(frame);
       // Input Fixes are captured inside handleButton, before the original
       // button handler runs, so replay their corrections at that same point.
-      if (g.inputFixes)
+      if (g.state == state::playing && g.inputFixes)
         handleFrameFixes(frame);
     }
 
