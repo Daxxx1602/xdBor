@@ -8,6 +8,7 @@ on:
       - "main"
       - "fix/android-arm-portability"
       - "slideglide-geode6-hybrid"
+      - "investigate/replay-accuracy-baseline"
 
 jobs:
   build:
